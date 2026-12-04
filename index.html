@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d6cb5">
+<title>Live Messenger</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --blue-deep: #1d5aa6;
+    --blue: #2d7bd0;
+    --blue-light: #cfe3f8;
+    --sky: #eaf3fc;
+    --ink: #1c2a3a;
+    --muted: #5d7188;
+    --line: #b9d0e8;
+    --green: #3fae49;
+    --red: #d9453b;
+    --orange: #f0a02a;
+    --gray: #9aa7b4;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", Tahoma, Verdana, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #8fc0ee 0%, #cfe3f8 38%, #f3f8fd 100%) fixed;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- Giriş / Kayıt ---------- */
+  #authScreen { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .brand svg { width: 64px; height: 64px; filter: drop-shadow(0 2px 3px rgba(20,60,110,.35)); }
+  .brand h1 { margin: 0; font-size: 28px; font-weight: 600; color: var(--blue-deep); letter-spacing: -.3px; text-shadow: 0 1px 0 #fff; }
+  .window { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 22px rgba(30,80,140,.25); }
+  .titlebar { background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 50%, #25609f 51%, #2f72bb 100%); color: #fff; padding: 9px 14px; font-size: 14px; font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+  .tabs { display: flex; background: var(--sky); border-bottom: 1px solid var(--line); }
+  .tab { flex: 1; padding: 11px 0; text-align: center; font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; cursor: pointer; border-bottom: 3px solid transparent; }
+  .tab[aria-selected="true"] { color: var(--blue-deep); font-weight: 600; border-bottom-color: var(--blue); background: #fff; }
+  form { padding: 18px 18px 20px; display: grid; gap: 12px; }
+  label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  input, select { font: inherit; font-size: 16px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 6px; background: #fbfdff; color: var(--ink); width: 100%; }
+  input:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .btn { font: inherit; font-size: 15px; font-weight: 600; padding: 11px 14px; border-radius: 6px; border: 1px solid #1f5b9e; color: #fff; cursor: pointer; background: linear-gradient(180deg, #5aa2e6 0%, #2d7bd0 50%, #2468b3 51%, #2d7bd0 100%); text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+  .btn:active { filter: brightness(.93); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.light { color: var(--blue-deep); text-shadow: none; border-color: var(--line); background: linear-gradient(180deg, #ffffff 0%, #e6f0fa 100%); }
+  .msg { min-height: 20px; font-size: 13px; color: var(--red); margin: 0; }
+  .msg.ok { color: var(--green); }
+  .hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* ---------- Ana ekran ---------- */
+  #mainScreen { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(30,80,140,.2); }
+  .me { background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 55%, #25609f 100%); color: #fff; padding: 14px 16px 16px; }
+  .me-top { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 56px; height: 56px; border-radius: 8px; border: 2px solid #fff; background: linear-gradient(135deg, #bfe0ff, #7db5ea); display: grid; place-items: center; font-size: 26px; font-weight: 600; color: #1d5aa6; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .me-name { font-size: 18px; font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-status { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,.9); flex: none; }
+  .dot.online { background: var(--green); } .dot.busy { background: var(--red); } .dot.away { background: var(--orange); } .dot.offline { background: var(--gray); }
+  .me select { width: auto; padding: 3px 6px; font-size: 14px; background: rgba(255,255,255,.95); }
+  .me input.pm { margin-top: 10px; padding: 7px 10px; font-size: 14px; background: rgba(255,255,255,.95); }
+  .list { flex: 1; padding: 14px 16px; background: var(--sky); }
+  .group { font-size: 13px; font-weight: 600; color: var(--blue-deep); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 0 0 12px; }
+  .empty { background: #fff; border: 1px dashed var(--line); border-radius: 8px; padding: 18px 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .bottombar { padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: #fff; display: flex; gap: 10px; }
+  .bottombar .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- Giriş / Kayıt -->
+<main id="authScreen">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb4f2"/><stop offset="1" stop-color="#2468b3"/></linearGradient>
+        <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdc7a"/><stop offset="1" stop-color="#3fae49"/></linearGradient>
+      </defs>
+      <path d="M6 10h34a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H20l-9 8v-8H6a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="url(#gb)"/>
+      <path d="M26 24h32a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v7l-8-7H26a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="url(#gg)" opacity=".95"/>
+      <circle cx="35" cy="37" r="2.4" fill="#fff"/><circle cx="43" cy="37" r="2.4" fill="#fff"/><circle cx="51" cy="37" r="2.4" fill="#fff"/>
+    </svg>
+    <h1 id="appName">Live Messenger</h1>
+  </div>
+
+  <section class="window">
+    <div class="titlebar">Oturum aç</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabLogin" role="tab" aria-selected="true">Giriş yap</button>
+      <button class="tab" id="tabRegister" role="tab" aria-selected="false">Hesap aç</button>
+    </div>
+
+    <form id="loginForm" autocomplete="on">
+      <label>E-posta
+        <input type="email" id="loginEmail" autocomplete="email" required>
+      </label>
+      <label>Şifre
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </label>
+      <p class="msg" id="loginMsg" role="alert"></p>
+      <button class="btn" type="submit" id="loginBtn">Giriş yap</button>
+    </form>
+
+    <form id="registerForm" class="hidden" autocomplete="on">
+      <label>Görünen ad
+        <input type="text" id="regName" maxlength="24" autocomplete="nickname" required>
+      </label>
+      <label>E-posta
+        <input type="email" id="regEmail" autocomplete="email" required>
+      </label>
+      <label>Şifre
+        <input type="password" id="regPass" minlength="6" autocomplete="new-password" required>
+      </label>
+      <p class="hint">Şifre en az 6 karakter olmalı.</p>
+      <p class="msg" id="regMsg" role="alert"></p>
+      <button class="btn" type="submit" id="regBtn">Hesap aç</button>
+    </form>
+  </section>
+</main>
+
+<!-- Ana ekran -->
+<main id="mainScreen" class="hidden">
+  <header class="me">
+    <div class="me-top">
+      <div class="avatar" id="meAvatar">?</div>
+      <div style="min-width:0">
+        <div class="me-name" id="meName"></div>
+        <div class="me-status">
+          <span class="dot online" id="meDot"></span>
+          <select id="meStatus" aria-label="Durumun">
+            <option value="online">Çevrimiçi</option>
+            <option value="busy">Meşgul</option>
+            <option value="away">Uzakta</option>
+            <option value="offline">Görünmez</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <input class="pm" id="mePm" type="text" maxlength="80" placeholder="Kişisel mesajını yaz">
+  </header>
+
+  <section class="list">
+    <h2 class="group">Arkadaşlarım (0)</h2>
+    <div class="empty">Henüz kimse yok. Bir sonraki adımda arkadaş ekleme özelliğini yapacağız.</div>
+  </section>
+
+  <footer class="bottombar">
+    <button class="btn light" id="logoutBtn">Çıkış yap</button>
+  </footer>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // Uygulama adı: sadece buradan değiştirmen yeterli.
+  const APP_NAME = "Live Messenger";
+  document.title = APP_NAME;
+  document.getElementById("appName").textContent = APP_NAME;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCh52v1OtxQMIqp8XOeYTV5KEqtZQQLcQU",
+    authDomain: "live-messenger-9c178.firebaseapp.com",
+    projectId: "live-messenger-9c178",
+    storageBucket: "live-messenger-9c178.firebasestorage.app",
+    messagingSenderId: "635632936286",
+    appId: "1:635632936286:web:b1b39bbe74238bcfc7dbcf"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = (id) => document.getElementById(id);
+
+  // ---- Sekmeler ----
+  function showTab(which) {
+    const login = which === "login";
+    $("loginForm").classList.toggle("hidden", !login);
+    $("registerForm").classList.toggle("hidden", login);
+    $("tabLogin").setAttribute("aria-selected", login);
+    $("tabRegister").setAttribute("aria-selected", !login);
+  }
+  $("tabLogin").onclick = () => showTab("login");
+  $("tabRegister").onclick = () => showTab("register");
+
+  // ---- Hata mesajları (Türkçe) ----
+  function errText(e) {
+    const map = {
+      "auth/invalid-credential": "E-posta veya şifre hatalı.",
+      "auth/wrong-password": "E-posta veya şifre hatalı.",
+      "auth/user-not-found": "E-posta veya şifre hatalı.",
+      "auth/invalid-email": "E-posta adresi geçerli değil.",
+      "auth/email-already-in-use": "Bu e-posta ile zaten bir hesap var.",
+      "auth/weak-password": "Şifre çok zayıf. En az 6 karakter kullan.",
+      "auth/too-many-requests": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+      "auth/network-request-failed": "İnternet bağlantını kontrol et.",
+      "auth/operation-not-allowed": "Firebase'de Email/Password girişi açık değil.",
+      "permission-denied": "Veritabanı izni yok. Firestore kurallarını yayınladın mı?"
+    };
+    return map[e.code] || ("Bir hata oldu: " + (e.code || e.message));
+  }
+
+  // ---- Giriş ----
+  $("loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    $("loginMsg").textContent = "";
+    $("loginBtn").disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
+    } catch (e) {
+      $("loginMsg").textContent = errText(e);
+    } finally {
+      $("loginBtn").disabled = false;
+    }
+  });
+
+  // ---- Hesap açma ----
+  $("registerForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const msg = $("regMsg");
+    msg.textContent = ""; msg.className = "msg";
+    const name = $("regName").value.trim();
+    const email = $("regEmail").value.trim();
+    if (name.length < 2) { msg.textContent = "Görünen ad en az 2 karakter olmalı."; return; }
+    $("regBtn").disabled = true;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, $("regPass").value);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(doc(db, "users", cred.user.uid), {
+        displayName: name,
+        email: email,
+        emailLower: email.toLowerCase(),
+        status: "online",
+        personalMessage: "",
+        createdAt: serverTimestamp()
+      });
+    } catch (e) {
+      msg.textContent = errText(e);
+    } finally {
+      $("regBtn").disabled = false;
+    }
+  });
+
+  // ---- Oturum durumu ----
+  onAuthStateChanged(auth, async (user) => {
+    const loggedIn = !!user;
+    $("authScreen").classList.toggle("hidden", loggedIn);
+    $("mainScreen").classList.toggle("hidden", !loggedIn);
+    if (!user) return;
+
+    const name = user.displayName || user.email;
+    $("meName").textContent = name;
+    $("meAvatar").textContent = name.trim().charAt(0).toUpperCase();
+
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      const data = snap.exists() ? snap.data() : {};
+      $("meStatus").value = data.status || "online";
+      $("mePm").value = data.personalMessage || "";
+      updateDot();
+    } catch (e) { /* profil okunamazsa varsayılanlarla devam */ }
+  });
+
+  // ---- Durum ve kişisel mesaj ----
+  function updateDot() { $("meDot").className = "dot " + $("meStatus").value; }
+  $("meStatus").onchange = async () => {
+    updateDot();
+    if (!auth.currentUser) return;
+    try { await updateDoc(doc(db, "users", auth.currentUser.uid), { status: $("meStatus").value }); } catch (e) {}
+  };
+  $("mePm").onchange = async () => {
+    if (!auth.currentUser) return;
+    try { await updateDoc(doc(db, "users", auth.currentUser.uid), { personalMessage: $("mePm").value.trim() }); } catch (e) {}
+  };
+
+  // ---- Çıkış ----
+  $("logoutBtn").onclick = () => signOut(auth);
+
+  // ---- Servis çalışanı (uygulama olarak yüklenebilmesi için) ----
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>
