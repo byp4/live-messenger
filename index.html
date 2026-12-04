@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#2d6cb5">
 <title>Live Messenger</title>
 <link rel="manifest" href="manifest.json">
@@ -94,6 +94,39 @@
   dialog::backdrop { background: rgba(20,50,90,.45); }
   .dlg-body { padding: 16px; display: grid; gap: 10px; }
   dialog form { padding: 16px; }
+
+  /* ---------- Sohbet ekranı ---------- */
+  #chatScreen { display: flex; flex-direction: column; height: 100%; height: 100dvh; max-width: 520px; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(30,80,140,.2); }
+  .chat-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 6px; background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 55%, #25609f 100%); color: #fff; }
+  .icon-btn { background: none; border: 0; color: #fff; font-size: 22px; width: 38px; height: 40px; border-radius: 8px; cursor: pointer; flex: none; }
+  .icon-btn:active { background: rgba(255,255,255,.2); }
+  .chat-head .avatar { width: 44px; height: 44px; font-size: 20px; }
+  .ch-info { flex: 1; min-width: 0; }
+  .ch-name { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+  .ch-name .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ch-name small { font-weight: 400; font-size: 13px; opacity: .9; flex: none; }
+  .ch-sub { font-size: 12.5px; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 10px; background: linear-gradient(180deg, #e3effb 0%, #f6faff 100%); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+  .mrow { display: flex; gap: 8px; align-items: flex-end; }
+  .mrow.me { flex-direction: row-reverse; }
+  .mrow .avatar { width: 30px; height: 30px; font-size: 14px; border-width: 1px; border-radius: 5px; box-shadow: none; }
+  .mcol { display: flex; flex-direction: column; max-width: 78%; }
+  .mrow.me .mcol { align-items: flex-end; }
+  .bubble { padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .mrow.me .bubble { background: linear-gradient(180deg, #e8f4ff 0%, #cde3fa 100%); }
+  .mtime { font-size: 11px; color: var(--muted); margin-top: 2px; padding: 0 4px; }
+  .day { align-self: center; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.75); border-radius: 10px; padding: 2px 10px; }
+  .chat-empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 0 20px; }
+  .emo { width: 20px; height: 20px; vertical-align: -5px; }
+  .emo-panel { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px; border-top: 1px solid var(--line); background: #f3f8fd; }
+  .emo-btn { background: none; border: 0; padding: 5px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; }
+  .emo-btn:active { background: #dcebfa; }
+  .emo-btn .emo { width: 28px; height: 28px; vertical-align: 0; }
+  .chat-input { display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: #fff; }
+  .chat-input input { flex: 1; min-width: 0; padding: 9px 13px; border-radius: 18px; font-size: 16px; }
+  .chat-input .btn { padding: 9px 14px; }
+  .emo-toggle { width: 40px; height: 40px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .emo-toggle .emo { width: 26px; height: 26px; vertical-align: 0; }
 </style>
 </head>
 <body>
@@ -178,6 +211,27 @@
   </footer>
 </main>
 
+<!-- Sohbet ekranı -->
+<main id="chatScreen" class="hidden">
+  <header class="chat-head">
+    <button class="icon-btn" id="chatBack" aria-label="Geri">&#8592;</button>
+    <div class="avatar" id="chAvatar">?</div>
+    <div class="ch-info">
+      <div class="ch-name"><span class="dot offline" id="chDot"></span><span class="t" id="chName"></span><small id="chStatus"></small></div>
+      <div class="ch-sub" id="chSub"></div>
+    </div>
+    <button class="icon-btn" id="chatMenu" aria-label="Seçenekler">&#8942;</button>
+  </header>
+  <p class="banner hidden" id="chatBanner" role="alert"></p>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="emo-panel hidden" id="emoPanel"></div>
+  <form class="chat-input" id="chatForm" autocomplete="off">
+    <button type="button" class="emo-toggle" id="emoToggle" aria-label="Emoji"></button>
+    <input id="chatInput" type="text" maxlength="500" placeholder="Mesaj yaz..." enterkeyhint="send" autocomplete="off">
+    <button class="btn" type="submit" id="chatSend">Gönder</button>
+  </form>
+</main>
+
 <!-- Arkadaş ekle penceresi -->
 <dialog id="addDlg">
   <div class="titlebar">Arkadaş ekle</div>
@@ -205,7 +259,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, onSnapshot, serverTimestamp }
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limitToLast, addDoc, onSnapshot, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   // Uygulama adı: sadece buradan değiştirmen yeterli.
@@ -236,6 +290,11 @@
   let profileUnsubs = {};     // arkadaş profili dinleyicileri
   let friendships = [];       // friendships belgeleri
   let blocks = [];            // engellediklerim
+  let chatWith = null;        // açık sohbet: { id, pairId, name }
+  let chatFriend = null;      // açık sohbetteki arkadaş (menü için)
+  let chatUnsub = null;       // mesaj dinleyicisi
+  let messages = [];          // açık sohbetin mesajları
+  let forceScroll = false;
   let profiles = {};          // arkadaş profilleri
 
   // ---- Küçük yardımcılar ----
@@ -248,13 +307,94 @@
   function avatarEl(name) { return el("div", "avatar", (name || "?").trim().charAt(0).toUpperCase()); }
   function otherUid(f) { return f.members.find((m) => m !== me.uid); }
 
+  // EMO-START
+  // MSN tarzı emojiler: kendi çizdiğimiz sarı yüzler (telif sorunu yok).
+  const EMO = {
+    smile:    { k: [":)", ":-)"] },
+    grin:     { k: [":D", ":-D"] },
+    wink:     { k: [";)", ";-)"] },
+    tongue:   { k: [":P", ":-P"] },
+    blush:    { k: [":$"] },
+    cool:     { k: ["(H)"] },
+    surprised:{ k: [":O", ":-O"] },
+    confused: { k: [":S"] },
+    neutral:  { k: [":|", ":-|"] },
+    sad:      { k: [":(", ":-("] },
+    cry:      { k: [":'("] },
+    angry:    { k: [":@"] },
+    heart:    { k: ["(L)", "<3"] },
+    broken:   { k: ["(U)"] }
+  };
+  const EMO_BY_CODE = {};
+  Object.keys(EMO).forEach((n) => EMO[n].k.forEach((c) => { EMO_BY_CODE[c.toLowerCase()] = n; }));
+  const EMO_RE = new RegExp(
+    Object.keys(EMO_BY_CODE).sort((a, b) => b.length - a.length)
+      .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gi");
+
+  const EYES = '<ellipse cx="11" cy="13" rx="2" ry="2.6" fill="#3a2a00"/><ellipse cx="21" cy="13" rx="2" ry="2.6" fill="#3a2a00"/>';
+  const LINE = 'fill="none" stroke="#3a2a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const SMILE = '<path d="M9 19 Q16 26 23 19" ' + LINE + '/>';
+  const FACES = {
+    smile: EYES + SMILE,
+    grin: EYES + '<path d="M8 18 Q16 30 24 18 Z" fill="#7a1f12" stroke="#3a2a00" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.6 18.9 Q16 21.2 22.4 18.9 L21.9 20.8 Q16 22.8 10.1 20.8 Z" fill="#fff"/>',
+    wink: '<ellipse cx="11" cy="13" rx="2" ry="2.6" fill="#3a2a00"/><path d="M18.5 13.5 Q21 10.8 23.5 13.5" ' + LINE + '/>' + SMILE,
+    tongue: EYES + '<path d="M9 19 Q16 24 23 19" ' + LINE + '/><path d="M13.5 21.4 H19.5 V24.6 A3 3 0 0 1 13.5 24.6 Z" fill="#ff7a8a" stroke="#c0334a" stroke-width="1"/>',
+    blush: '<path d="M8.5 13.5 Q11 10.5 13.5 13.5" ' + LINE + '/><path d="M18.5 13.5 Q21 10.5 23.5 13.5" ' + LINE + '/><ellipse cx="7" cy="19" rx="3" ry="2" fill="#ff6f86" opacity=".65"/><ellipse cx="25" cy="19" rx="3" ry="2" fill="#ff6f86" opacity=".65"/>' + SMILE,
+    cool: '<rect x="4.5" y="10" width="10.5" height="7.5" rx="3.2" fill="#161616"/><rect x="17" y="10" width="10.5" height="7.5" rx="3.2" fill="#161616"/><rect x="14.5" y="11.4" width="3" height="1.8" fill="#161616"/><path d="M7 12 H10" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".55"/><path d="M19.5 12 H22.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>' + SMILE,
+    surprised: EYES + '<ellipse cx="16" cy="22" rx="3" ry="4" fill="#5a1a0a" stroke="#3a2a00" stroke-width="1.5"/>',
+    confused: '<ellipse cx="11" cy="13" rx="2" ry="2.6" fill="#3a2a00"/><ellipse cx="21" cy="12.5" rx="2.6" ry="3.2" fill="#3a2a00"/><path d="M9 22.5 q3.5 -4 7 0 t7 0" ' + LINE + '/>',
+    neutral: EYES + '<path d="M10 22 H22" ' + LINE + '/>',
+    sad: EYES + '<path d="M10 24 Q16 17.5 22 24" ' + LINE + '/>',
+    cry: EYES + '<path d="M10 24 Q16 17.5 22 24" ' + LINE + '/><path d="M10 16.5 C8 20 8 22.3 10 22.8 C12 22.3 12 20 10 16.5 Z" fill="#5ab4ff" stroke="#2b7cc4" stroke-width=".8"/>',
+    angry: '<path d="M6.5 9 L14 12.2" stroke="#3a0a00" stroke-width="2.3" stroke-linecap="round"/><path d="M25.5 9 L18 12.2" stroke="#3a0a00" stroke-width="2.3" stroke-linecap="round"/><circle cx="11" cy="15" r="1.9" fill="#3a0a00"/><circle cx="21" cy="15" r="1.9" fill="#3a0a00"/><path d="M10 24 Q16 18.5 22 24" ' + LINE + '/>'
+  };
+  const HEART_PATH = "M16 28 C5 20 3 12 7 8 C10 5 14.5 6 16 10 C17.5 6 22 5 25 8 C29 12 27 20 16 28 Z";
+
+  function faceSvg(name) {
+    let body;
+    if (name === "heart" || name === "broken") {
+      body = '<defs><radialGradient id="h" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ff9aa8"/><stop offset=".55" stop-color="#e0243c"/><stop offset="1" stop-color="#9a0f24"/></radialGradient></defs>' +
+        '<path d="' + HEART_PATH + '" fill="url(#h)" stroke="#7d0c1c" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<ellipse cx="11" cy="11" rx="3.2" ry="2" fill="#fff" opacity=".5" transform="rotate(-30 11 11)"/>' +
+        (name === "broken" ? '<path d="M16 9 L13.5 15 L18 17.5 L14 23 L17 27" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>' : "");
+    } else {
+      const g = name === "angry" ? ["#ffc29a", "#ff6a3d", "#c8260f"] : ["#fffbb8", "#ffd83a", "#e8a300"];
+      body = '<defs><radialGradient id="f" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="' + g[0] + '"/><stop offset=".55" stop-color="' + g[1] + '"/><stop offset="1" stop-color="' + g[2] + '"/></radialGradient></defs>' +
+        '<circle cx="16" cy="16" r="14.5" fill="url(#f)" stroke="#a86f00" stroke-width="1.2"/><ellipse cx="12" cy="7" rx="6" ry="3" fill="#fff" opacity=".35"/>' + FACES[name];
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + body + "</svg>";
+  }
+  const emoCache = {};
+  function emoURI(name) {
+    if (!emoCache[name]) emoCache[name] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(faceSvg(name));
+    return emoCache[name];
+  }
+  function emoImg(name) {
+    const i = document.createElement("img");
+    i.className = "emo"; i.src = emoURI(name); i.alt = EMO[name].k[0]; i.draggable = false;
+    return i;
+  }
+  // Metindeki :) gibi kısayolları emoji resmine çevirir (güvenli: HTML kullanmaz)
+  function richText(text) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    text.replace(EMO_RE, (m, off) => {
+      if (off > last) frag.append(text.slice(last, off));
+      frag.append(emoImg(EMO_BY_CODE[m.toLowerCase()]));
+      last = off + m.length;
+      return m;
+    });
+    if (last < text.length) frag.append(text.slice(last));
+    return frag;
+  }
+  // EMO-END
+
   let bannerTimer = null;
   function showBanner(text, sticky) {
-    const b = $("banner");
-    b.textContent = text;
-    b.classList.remove("hidden");
+    const ids = ["banner", "chatBanner"];
+    ids.forEach((id) => { const b = $(id); b.textContent = text; b.classList.remove("hidden"); });
     clearTimeout(bannerTimer);
-    if (!sticky) bannerTimer = setTimeout(() => b.classList.add("hidden"), 6000);
+    if (!sticky) bannerTimer = setTimeout(() => ids.forEach((id) => $(id).classList.add("hidden")), 6000);
   }
 
   function errText(e) {
@@ -372,8 +512,12 @@
     unsubs.forEach((u) => u()); unsubs = [];
     Object.values(profileUnsubs).forEach((u) => u()); profileUnsubs = {};
     friendships = []; blocks = []; profiles = {};
+    if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    chatWith = null; chatFriend = null; messages = [];
+    $("chatScreen").classList.add("hidden");
     $("contacts").replaceChildren();
     $("banner").classList.add("hidden");
+    $("chatBanner").classList.add("hidden");
     $("mainScreen").classList.add("hidden");
     $("authScreen").classList.remove("hidden");
   }
@@ -471,7 +615,7 @@
       info.append(n);
       if (x.p.personalMessage) info.append(el("div", "sub", x.p.personalMessage));
       row.append(avatarEl(x.name), info);
-      row.onclick = () => openFriend(x);
+      row.onclick = () => openChat(x);
       fs.append(row);
     });
     box.append(fs);
@@ -510,7 +654,130 @@
       });
       box.append(s);
     }
+
+    // Açık sohbet varsa başlığı güncelle; arkadaşlık bittiyse sohbeti kapat
+    if (chatWith) {
+      const cx = friends.find((f) => f.id === chatWith.id);
+      if (cx) updateChatHeader(cx); else closeChat();
+    }
   }
+
+  // ---- Sohbet ----
+  function statusFull(st) {
+    return { online: "Çevrimiçi", busy: "Meşgul", away: "Uzakta", offline: "Çevrimdışı" }[st] || "Çevrimdışı";
+  }
+
+  function updateChatHeader(x) {
+    chatFriend = x;
+    chatWith.name = x.name;
+    $("chAvatar").textContent = x.name.trim().charAt(0).toUpperCase();
+    $("chName").textContent = x.name;
+    $("chDot").className = "dot " + x.st;
+    $("chStatus").textContent = x.st === "online" ? "" : "(" + statusFull(x.st) + ")";
+    $("chSub").textContent = x.p.personalMessage || (x.st === "online" ? "Çevrimiçi" : statusFull(x.st));
+  }
+
+  function dayLabel(t) {
+    const today = new Date();
+    const yest = new Date(); yest.setDate(today.getDate() - 1);
+    if (t.toDateString() === today.toDateString()) return "Bugün";
+    if (t.toDateString() === yest.toDateString()) return "Dün";
+    return t.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  }
+
+  function renderMessages() {
+    if (!chatWith) return;
+    const box = $("chatMsgs");
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+    box.replaceChildren();
+    if (!messages.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
+    const myName = me.displayName || me.email;
+    let lastDay = "";
+    messages.forEach((m) => {
+      const t = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
+      const day = t.toDateString();
+      if (day !== lastDay) { lastDay = day; box.append(el("div", "day", dayLabel(t))); }
+      const mine = m.from === me.uid;
+      const row = el("div", "mrow " + (mine ? "me" : "them"));
+      const col = el("div", "mcol");
+      const bubble = el("div", "bubble");
+      bubble.append(richText(m.text || ""));
+      col.append(bubble, el("div", "mtime", t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })));
+      row.append(avatarEl(mine ? myName : chatWith.name), col);
+      box.append(row);
+    });
+    if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  function openChat(x) {
+    chatWith = { id: x.id, pairId: x.f.id, name: x.name };
+    messages = []; forceScroll = true;
+    $("chatMsgs").replaceChildren();
+    $("emoPanel").classList.add("hidden");
+    updateChatHeader(x);
+    $("mainScreen").classList.add("hidden");
+    $("chatScreen").classList.remove("hidden");
+    history.pushState({ chat: 1 }, "");
+    const mq = query(collection(db, "chats", x.f.id, "messages"), orderBy("createdAt"), limitToLast(100));
+    chatUnsub = onSnapshot(mq, (snap) => {
+      messages = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      renderMessages();
+      forceScroll = false;
+    }, () => showBanner("Mesajlar yüklenemedi. Firestore kurallarını kontrol et.", true));
+    renderMessages();
+  }
+
+  function closeChat(viaPop) {
+    if (!chatWith) return;
+    if (!viaPop && history.state && history.state.chat) { history.back(); return; }
+    if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    chatWith = null; chatFriend = null; messages = [];
+    $("chatScreen").classList.add("hidden");
+    $("emoPanel").classList.add("hidden");
+    if (me) $("mainScreen").classList.remove("hidden");
+  }
+  window.addEventListener("popstate", () => { if (chatWith) closeChat(true); });
+  $("chatBack").onclick = () => closeChat();
+  $("chatMenu").onclick = () => { if (chatFriend) openFriend(chatFriend); };
+
+  // Emoji paneli
+  function insertAtCursor(input, s) {
+    const a = input.selectionStart == null ? input.value.length : input.selectionStart;
+    const b = input.selectionEnd == null ? a : input.selectionEnd;
+    input.value = input.value.slice(0, a) + s + input.value.slice(b);
+    const p = a + s.length;
+    input.focus();
+    try { input.setSelectionRange(p, p); } catch (e) {}
+  }
+  Object.keys(EMO).forEach((name) => {
+    const b = el("button", "emo-btn");
+    b.type = "button";
+    b.append(emoImg(name));
+    b.onclick = () => insertAtCursor($("chatInput"), EMO[name].k[0] + " ");
+    $("emoPanel").append(b);
+  });
+  $("emoToggle").append(emoImg("smile"));
+  $("emoToggle").onclick = () => $("emoPanel").classList.toggle("hidden");
+
+  // Mesaj gönder
+  $("chatForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const input = $("chatInput");
+    const text = input.value.trim();
+    if (!text || !chatWith) return;
+    input.value = "";
+    $("emoPanel").classList.add("hidden");
+    forceScroll = true;
+    input.focus();
+    try {
+      await addDoc(collection(db, "chats", chatWith.pairId, "messages"), {
+        from: me.uid, type: "text", text, createdAt: serverTimestamp()
+      });
+    } catch (e) {
+      if (!input.value) input.value = text;
+      showBanner("Mesaj gönderilemedi. " + errText(e));
+    }
+  });
 
   // ---- Arkadaş işlemleri ----
   let target = null;
