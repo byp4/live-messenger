@@ -59,7 +59,7 @@
   #mainScreen { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(30,80,140,.2); }
   .me { background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 55%, #25609f 100%); color: #fff; padding: 14px 16px 16px; }
   .me-top { display: flex; align-items: center; gap: 12px; }
-  .avatar { width: 56px; height: 56px; border-radius: 8px; border: 2px solid #fff; background: linear-gradient(135deg, #bfe0ff, #7db5ea); display: grid; place-items: center; font-size: 26px; font-weight: 600; color: #1d5aa6; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .avatar { width: 56px; height: 56px; border-radius: 28%; border: 3px solid #fff; background: linear-gradient(135deg, #bfe0ff, #7db5ea); display: grid; place-items: center; font-size: 26px; font-weight: 600; color: #1d5aa6; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
   .me-name { font-size: 18px; font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .me-status { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
   .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,.9); flex: none; }
@@ -76,7 +76,7 @@
   .row:active { background: #dcebfa; }
   .row.static { cursor: default; }
   .row.static:active { background: none; }
-  .row .avatar { width: 40px; height: 40px; font-size: 18px; border: 1px solid var(--line); border-radius: 6px; box-shadow: none; }
+  .row .avatar { width: 44px; height: 44px; font-size: 18px; box-shadow: none; }
   .row .info { flex: 1; min-width: 0; }
   .row .nm { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
   .row .nm span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -109,7 +109,7 @@
   .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 10px; background: linear-gradient(180deg, #e3effb 0%, #f6faff 100%); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
   .mrow { display: flex; gap: 8px; align-items: flex-end; }
   .mrow.mine { flex-direction: row-reverse; }
-  .mrow .avatar { width: 30px; height: 30px; font-size: 14px; border-width: 1px; border-radius: 5px; box-shadow: none; }
+  .mrow .avatar { width: 34px; height: 34px; font-size: 14px; border-width: 2.5px; box-shadow: none; }
   .mcol { display: flex; flex-direction: column; max-width: 78%; }
   .mrow.mine .mcol { align-items: flex-end; }
   .bubble { padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -152,6 +152,15 @@
     90% { transform: translate(-4px, 2px); }
   }
   @media (prefers-reduced-motion: reduce) { .shaking { animation: none; } }
+
+  /* ---------- v5: durum çerçevesi, yazıyor şeridi ---------- */
+  .avatar.st-online { border-color: var(--green); }
+  .avatar.st-busy { border-color: var(--red); }
+  .avatar.st-away { border-color: var(--orange); }
+  .avatar.st-offline { border-color: var(--gray); }
+  .avatar.st-none { border-color: var(--line); }
+  .icon-btn.dim { opacity: .4; }
+  .typing { min-height: 22px; padding: 2px 14px; font-size: 12.5px; font-style: italic; color: var(--muted); background: #f3f8fd; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -254,6 +263,7 @@
   </header>
   <p class="banner hidden" id="chatBanner" role="alert"></p>
   <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="typing" id="typingBar" aria-live="polite"></div>
   <div class="emo-panel hidden" id="emoPanel"></div>
   <form class="chat-input" id="chatForm" autocomplete="off">
     <button type="button" class="emo-toggle" id="emoToggle" aria-label="Emoji"></button>
@@ -343,6 +353,10 @@
   let unread = {};            // arkadaş uid -> okunmamış mesaj sayısı
   let watchers = {};          // pairId -> yeni mesaj dinleyicisi
   let lastNudge = 0;
+  let typingUnsub = null;
+  let typingHideTimer = null;
+  let typingIdleTimer = null;
+  let lastTypingSent = 0;
   let myPhoto = "";
   let myNow = "";
   let profiles = {};          // arkadaş profilleri
@@ -356,15 +370,21 @@
   }
   // Profil resmi: küçük JPEG (data URL). Sadece güvenli biçim kabul edilir.
   const PHOTO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
-  function setAvatar(node, name, photo) {
+  const FRAMES = ["online", "busy", "away", "offline"];
+  function setFrame(node, status) {
+    FRAMES.concat("none").forEach((f) => node.classList.remove("st-" + f));
+    node.classList.add("st-" + (FRAMES.includes(status) ? status : "none"));
+  }
+  function setAvatar(node, name, photo, status) {
+    setFrame(node, status);
     const ok = typeof photo === "string" && photo.length < 60000 && PHOTO_RE.test(photo);
     node.classList.toggle("has-photo", ok);
     node.style.backgroundImage = ok ? 'url("' + photo + '")' : "";
     node.textContent = ok ? "" : (name || "?").trim().charAt(0).toUpperCase();
   }
-  function avatarEl(name, photo) {
+  function avatarEl(name, photo, status) {
     const n = el("div", "avatar");
-    setAvatar(n, name, photo);
+    setAvatar(n, name, photo, status);
     return n;
   }
   function otherUid(f) { return f.members.find((m) => m !== me.uid); }
@@ -566,7 +586,7 @@
     $("meStatus").value = data.status || "online";
     $("mePm").value = data.personalMessage || "";
     myPhoto = data.photo || "";
-    setAvatar($("meAvatar"), name, myPhoto);
+    setAvatar($("meAvatar"), name, myPhoto, data.status || "online");
     setNowText(data.nowPlaying || "");
     updateDot();
     startListening(user);
@@ -579,6 +599,7 @@
     friendships = []; blocks = []; profiles = {};
     Object.values(watchers).forEach((u) => u()); watchers = {}; unread = {}; myPhoto = ""; myNow = "";
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    stopTyping();
     chatWith = null; chatFriend = null; messages = [];
     $("chatScreen").classList.add("hidden");
     $("contacts").replaceChildren();
@@ -682,7 +703,7 @@
       info.append(n);
       if (x.p.nowPlaying) info.append(el("div", "sub", "\u266B " + x.p.nowPlaying));
       if (x.p.personalMessage) info.append(el("div", "sub", x.p.personalMessage));
-      row.append(avatarEl(x.name, x.p.photo), info);
+      row.append(avatarEl(x.name, x.p.photo, x.st), info);
       if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
       row.onclick = () => openChat(x);
       fs.append(row);
@@ -739,7 +760,8 @@
   function updateChatHeader(x) {
     chatFriend = x;
     chatWith.name = x.name;
-    setAvatar($("chAvatar"), x.name, x.p.photo);
+    setAvatar($("chAvatar"), x.name, x.p.photo, x.st);
+    $("nudgeBtn").classList.toggle("dim", x.st === "busy");
     $("chName").textContent = x.name;
     $("chDot").className = "dot " + x.st;
     $("chStatus").textContent = x.st === "online" ? "" : "(" + statusFull(x.st) + ")";
@@ -777,7 +799,7 @@
       bubble.append(richText(m.text || ""));
       col.append(bubble, el("div", "mtime", t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })));
       const theirPhoto = chatFriend && chatFriend.p ? chatFriend.p.photo : "";
-      row.append(mine ? avatarEl(myName, myPhoto) : avatarEl(chatWith.name, theirPhoto), col);
+      row.append(mine ? avatarEl(myName, myPhoto, $("meStatus").value) : avatarEl(chatWith.name, theirPhoto, chatFriend ? chatFriend.st : "none"), col);
       box.append(row);
     });
     if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
@@ -799,6 +821,16 @@
       renderMessages();
       forceScroll = false;
     }, () => showBanner("Mesajlar yüklenemedi. Firestore kurallarını kontrol et.", true));
+    let firstTyping = true;
+    typingUnsub = onSnapshot(doc(db, "chats", x.f.id, "typing", x.id), (snap) => {
+      if (firstTyping) { firstTyping = false; return; }   // eski kalıntıyı yoksay
+      clearTimeout(typingHideTimer);
+      const d = snap.exists() ? snap.data() : null;
+      if (d && d.typing) {
+        showTyping(chatWith ? chatWith.name : "");
+        typingHideTimer = setTimeout(() => showTyping(""), 6000);
+      } else showTyping("");
+    }, () => {});
     renderMessages();
   }
 
@@ -806,6 +838,7 @@
     if (!chatWith) return;
     if (!viaPop && history.state && history.state.chat) { history.back(); return; }
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    stopTyping();
     chatWith = null; chatFriend = null; messages = [];
     $("chatScreen").classList.add("hidden");
     $("emoPanel").classList.add("hidden");
@@ -850,6 +883,7 @@
   }
   $("nudgeBtn").onclick = async () => {
     if (!chatWith) return;
+    if (chatFriend && chatFriend.st === "busy") { showBanner(chatWith.name + " meşgul, titreşim gönderilemez."); return; }
     if (Date.now() - lastNudge < 10000) { showBanner("Çok sık titreşim gönderemezsin. Biraz bekle."); return; }
     lastNudge = Date.now();
     forceScroll = true;
@@ -886,7 +920,8 @@
   }
   function onIncoming(pairId, friendId, m) {
     const open = chatWith && chatWith.pairId === pairId;
-    if (m.type === "nudge") { if (open) shakeScreen(); else playNudge(); }
+    if (open) showTyping("");
+    if (m.type === "nudge") { if ($("meStatus").value !== "busy") { if (open) shakeScreen(); else playNudge(); } }
     else playMessage();
     if (!open) { unread[friendId] = (unread[friendId] || 0) + 1; render(); }
   }
@@ -913,7 +948,7 @@
       const data = await fileToAvatar(f);
       await updateDoc(doc(db, "users", me.uid), { photo: data });
       myPhoto = data;
-      setAvatar($("meAvatar"), me.displayName || me.email, myPhoto);
+      setAvatar($("meAvatar"), me.displayName || me.email, myPhoto, $("meStatus").value);
       showBanner("Profil resmin güncellendi.");
     } catch (e) { showBanner("Resim yüklenemedi. " + errText(e)); }
   };
@@ -934,6 +969,31 @@
   $("nowForm").addEventListener("submit", (ev) => { ev.preventDefault(); saveNow($("nowInput").value.trim().slice(0, 80)); });
   $("nowClear").onclick = () => saveNow("");
   $("nowCancel").onclick = () => $("nowDlg").close();
+
+  // ---- "yazıyor..." bilgisi ----
+  function showTyping(name) { $("typingBar").textContent = name ? name + " yazıyor..." : ""; }
+  function sendTyping(on) {
+    if (!chatWith || !me) return;
+    setDoc(doc(db, "chats", chatWith.pairId, "typing", me.uid), { typing: on, at: serverTimestamp() }).catch(() => {});
+  }
+  function stopTyping() {
+    clearTimeout(typingIdleTimer); clearTimeout(typingHideTimer);
+    if (lastTypingSent && chatWith && me) sendTyping(false);
+    lastTypingSent = 0;
+    if (typingUnsub) { typingUnsub(); typingUnsub = null; }
+    showTyping("");
+  }
+  $("chatInput").addEventListener("input", () => {
+    if (!chatWith) return;
+    clearTimeout(typingIdleTimer);
+    if ($("chatInput").value.trim() === "") {
+      if (lastTypingSent) { lastTypingSent = 0; sendTyping(false); }
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTypingSent > 2500) { lastTypingSent = now; sendTyping(true); }
+    typingIdleTimer = setTimeout(() => { lastTypingSent = 0; sendTyping(false); }, 4000);
+  });
 
   // Emoji paneli
   function insertAtCursor(input, s) {
@@ -963,6 +1023,7 @@
     input.value = "";
     $("emoPanel").classList.add("hidden");
     forceScroll = true;
+    clearTimeout(typingIdleTimer); lastTypingSent = 0; sendTyping(false);
     input.focus();
     try {
       await addDoc(collection(db, "chats", chatWith.pairId, "messages"), {
@@ -1049,7 +1110,7 @@
   });
 
   // ---- Durum ve kişisel mesaj ----
-  function updateDot() { $("meDot").className = "dot " + $("meStatus").value; }
+  function updateDot() { $("meDot").className = "dot " + $("meStatus").value; setFrame($("meAvatar"), $("meStatus").value); }
   $("meStatus").onchange = () => {
     updateDot();
     if (me) act(() => updateDoc(doc(db, "users", me.uid), { status: $("meStatus").value }));
