@@ -108,12 +108,12 @@
   .ch-sub { font-size: 12.5px; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chat-msgs { flex: 1; overflow-y: auto; padding: 12px 10px; background: linear-gradient(180deg, #e3effb 0%, #f6faff 100%); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
   .mrow { display: flex; gap: 8px; align-items: flex-end; }
-  .mrow.me { flex-direction: row-reverse; }
+  .mrow.mine { flex-direction: row-reverse; }
   .mrow .avatar { width: 30px; height: 30px; font-size: 14px; border-width: 1px; border-radius: 5px; box-shadow: none; }
   .mcol { display: flex; flex-direction: column; max-width: 78%; }
-  .mrow.me .mcol { align-items: flex-end; }
+  .mrow.mine .mcol { align-items: flex-end; }
   .bubble { padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .mrow.me .bubble { background: linear-gradient(180deg, #e8f4ff 0%, #cde3fa 100%); }
+  .mrow.mine .bubble { background: linear-gradient(180deg, #e8f4ff 0%, #cde3fa 100%); }
   .mtime { font-size: 11px; color: var(--muted); margin-top: 2px; padding: 0 4px; }
   .day { align-self: center; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.75); border-radius: 10px; padding: 2px 10px; }
   .chat-empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 0 20px; }
@@ -127,6 +127,31 @@
   .chat-input .btn { padding: 9px 14px; }
   .emo-toggle { width: 40px; height: 40px; flex: none; border: 1px solid var(--line); border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
   .emo-toggle .emo { width: 26px; height: 26px; vertical-align: 0; }
+
+  /* ---------- v4: titreşim, avatar, dinliyorum, rozet ---------- */
+  html, body { overflow-x: hidden; }
+  .avatar.has-photo { background-size: cover; background-position: center; color: transparent; }
+  .avatar-btn { position: relative; background: none; border: 0; padding: 0; cursor: pointer; flex: none; }
+  .cam { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .now-btn { margin-top: 8px; width: 100%; text-align: left; font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 5px 12px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .now-btn:active { background: rgba(255,255,255,.26); }
+  .badge { background: var(--red); color: #fff; font-size: 12px; font-weight: 700; min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; padding: 0 6px; flex: none; }
+  .icon-btn svg { width: 24px; height: 24px; display: block; margin: auto; }
+  .sys { align-self: center; font-size: 13px; color: var(--blue-deep); background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; }
+  .shaking { animation: nudge .7s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes nudge {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-14px, -6px); }
+    20% { transform: translate(12px, 8px); }
+    30% { transform: translate(-12px, 6px); }
+    40% { transform: translate(14px, -8px); }
+    50% { transform: translate(-10px, -4px); }
+    60% { transform: translate(10px, 6px); }
+    70% { transform: translate(-8px, 4px); }
+    80% { transform: translate(8px, -4px); }
+    90% { transform: translate(-4px, 2px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .shaking { animation: none; } }
 </style>
 </head>
 <body>
@@ -185,7 +210,10 @@
 <main id="mainScreen" class="hidden">
   <header class="me">
     <div class="me-top">
-      <div class="avatar" id="meAvatar">?</div>
+      <button class="avatar-btn" id="meAvatarBtn" type="button" aria-label="Profil resmini değiştir">
+        <div class="avatar" id="meAvatar">?</div>
+        <span class="cam"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1d5aa6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+      </button>
       <div style="min-width:0">
         <div class="me-name" id="meName"></div>
         <div class="me-status">
@@ -200,6 +228,7 @@
       </div>
     </div>
     <input class="pm" id="mePm" type="text" maxlength="80" placeholder="Kişisel mesajını yaz">
+    <button class="now-btn" id="nowBtn" type="button">&#9835; <span id="nowText">Ne dinliyorsun?</span></button>
   </header>
   <p class="banner hidden" id="banner" role="alert"></p>
 
@@ -220,6 +249,7 @@
       <div class="ch-name"><span class="dot offline" id="chDot"></span><span class="t" id="chName"></span><small id="chStatus"></small></div>
       <div class="ch-sub" id="chSub"></div>
     </div>
+    <button class="icon-btn" id="nudgeBtn" aria-label="Titreşim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4"/></svg></button>
     <button class="icon-btn" id="chatMenu" aria-label="Seçenekler">&#8942;</button>
   </header>
   <p class="banner hidden" id="chatBanner" role="alert"></p>
@@ -255,11 +285,26 @@
   </div>
 </dialog>
 
+<!-- Ne dinliyorsun penceresi -->
+<dialog id="nowDlg">
+  <div class="titlebar">Ne dinliyorsun?</div>
+  <form id="nowForm">
+    <label>Şarkı - Sanatçı
+      <input type="text" id="nowInput" maxlength="80" placeholder="Yellow - Coldplay" autocomplete="off">
+    </label>
+    <p class="hint">Tarayıcıdaki uygulamalar telefonda çalan şarkıyı göremez, o yüzden şarkıyı kendin yazıyorsun.</p>
+    <button class="btn" type="submit">Kaydet</button>
+    <button class="btn light" type="button" id="nowClear">Temizle</button>
+    <button class="btn light" type="button" id="nowCancel">Kapat</button>
+  </form>
+</dialog>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limitToLast, addDoc, onSnapshot, serverTimestamp }
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limit, limitToLast, addDoc, onSnapshot, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   // Uygulama adı: sadece buradan değiştirmen yeterli.
@@ -295,6 +340,11 @@
   let chatUnsub = null;       // mesaj dinleyicisi
   let messages = [];          // açık sohbetin mesajları
   let forceScroll = false;
+  let unread = {};            // arkadaş uid -> okunmamış mesaj sayısı
+  let watchers = {};          // pairId -> yeni mesaj dinleyicisi
+  let lastNudge = 0;
+  let myPhoto = "";
+  let myNow = "";
   let profiles = {};          // arkadaş profilleri
 
   // ---- Küçük yardımcılar ----
@@ -304,7 +354,19 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function avatarEl(name) { return el("div", "avatar", (name || "?").trim().charAt(0).toUpperCase()); }
+  // Profil resmi: küçük JPEG (data URL). Sadece güvenli biçim kabul edilir.
+  const PHOTO_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+  function setAvatar(node, name, photo) {
+    const ok = typeof photo === "string" && photo.length < 60000 && PHOTO_RE.test(photo);
+    node.classList.toggle("has-photo", ok);
+    node.style.backgroundImage = ok ? 'url("' + photo + '")' : "";
+    node.textContent = ok ? "" : (name || "?").trim().charAt(0).toUpperCase();
+  }
+  function avatarEl(name, photo) {
+    const n = el("div", "avatar");
+    setAvatar(n, name, photo);
+    return n;
+  }
   function otherUid(f) { return f.members.find((m) => m !== me.uid); }
 
   // EMO-START
@@ -497,12 +559,15 @@
     $("mainScreen").classList.remove("hidden");
     const name = user.displayName || user.email;
     $("meName").textContent = name;
-    $("meAvatar").textContent = name.trim().charAt(0).toUpperCase();
+    setAvatar($("meAvatar"), name, "");
     let data = {};
     try { data = await ensureProfile(user); }
     catch (e) { showBanner("Profil kaydedilemedi: " + errText(e), true); }
     $("meStatus").value = data.status || "online";
     $("mePm").value = data.personalMessage || "";
+    myPhoto = data.photo || "";
+    setAvatar($("meAvatar"), name, myPhoto);
+    setNowText(data.nowPlaying || "");
     updateDot();
     startListening(user);
   }
@@ -512,6 +577,7 @@
     unsubs.forEach((u) => u()); unsubs = [];
     Object.values(profileUnsubs).forEach((u) => u()); profileUnsubs = {};
     friendships = []; blocks = []; profiles = {};
+    Object.values(watchers).forEach((u) => u()); watchers = {}; unread = {}; myPhoto = ""; myNow = "";
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     chatWith = null; chatFriend = null; messages = [];
     $("chatScreen").classList.add("hidden");
@@ -533,6 +599,7 @@
     unsubs.push(onSnapshot(fq, (snap) => {
       friendships = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       syncProfiles();
+      syncWatchers();
       render();
     }, () => showBanner("Arkadaş listesi yüklenemedi. Firestore kurallarını kontrol et.", true)));
 
@@ -613,8 +680,10 @@
       n.append(el("span", "dot " + x.st), el("span", "t", x.name));
       if (STATUS_LABEL[x.st]) n.append(el("small", null, "(" + STATUS_LABEL[x.st] + ")"));
       info.append(n);
+      if (x.p.nowPlaying) info.append(el("div", "sub", "\u266B " + x.p.nowPlaying));
       if (x.p.personalMessage) info.append(el("div", "sub", x.p.personalMessage));
-      row.append(avatarEl(x.name), info);
+      row.append(avatarEl(x.name, x.p.photo), info);
+      if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
       row.onclick = () => openChat(x);
       fs.append(row);
     });
@@ -670,11 +739,11 @@
   function updateChatHeader(x) {
     chatFriend = x;
     chatWith.name = x.name;
-    $("chAvatar").textContent = x.name.trim().charAt(0).toUpperCase();
+    setAvatar($("chAvatar"), x.name, x.p.photo);
     $("chName").textContent = x.name;
     $("chDot").className = "dot " + x.st;
     $("chStatus").textContent = x.st === "online" ? "" : "(" + statusFull(x.st) + ")";
-    $("chSub").textContent = x.p.personalMessage || (x.st === "online" ? "Çevrimiçi" : statusFull(x.st));
+    $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || (x.st === "online" ? "Çevrimiçi" : statusFull(x.st)));
   }
 
   function dayLabel(t) {
@@ -698,12 +767,17 @@
       const day = t.toDateString();
       if (day !== lastDay) { lastDay = day; box.append(el("div", "day", dayLabel(t))); }
       const mine = m.from === me.uid;
-      const row = el("div", "mrow " + (mine ? "me" : "them"));
+      if (m.type === "nudge") {
+        box.append(el("div", "sys", mine ? "Titreşim gönderdin!" : chatWith.name + " sana titreşim gönderdi!"));
+        return;
+      }
+      const row = el("div", "mrow " + (mine ? "mine" : "theirs"));
       const col = el("div", "mcol");
       const bubble = el("div", "bubble");
       bubble.append(richText(m.text || ""));
       col.append(bubble, el("div", "mtime", t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })));
-      row.append(avatarEl(mine ? myName : chatWith.name), col);
+      const theirPhoto = chatFriend && chatFriend.p ? chatFriend.p.photo : "";
+      row.append(mine ? avatarEl(myName, myPhoto) : avatarEl(chatWith.name, theirPhoto), col);
       box.append(row);
     });
     if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
@@ -712,6 +786,7 @@
   function openChat(x) {
     chatWith = { id: x.id, pairId: x.f.id, name: x.name };
     messages = []; forceScroll = true;
+    unread[x.id] = 0;
     $("chatMsgs").replaceChildren();
     $("emoPanel").classList.add("hidden");
     updateChatHeader(x);
@@ -739,6 +814,126 @@
   window.addEventListener("popstate", () => { if (chatWith) closeChat(true); });
   $("chatBack").onclick = () => closeChat();
   $("chatMenu").onclick = () => { if (chatFriend) openFriend(chatFriend); };
+
+  // ---- Sesler (kendi ürettiğimiz kısa tonlar) ----
+  let actx = null;
+  function audio() {
+    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+    if (actx && actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => window.addEventListener(ev, () => audio(), { passive: true }));
+  function tone(freq, start, dur, type, vol) {
+    const a = audio(); if (!a) return;
+    const t0 = a.currentTime + start;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function playMessage() { tone(880, 0, 0.12, "sine", 0.2); tone(1318, 0.11, 0.2, "sine", 0.2); }
+  function playNudge() { for (let i = 0; i < 7; i++) tone(i % 2 ? 150 : 110, i * 0.07, 0.09, "square", 0.12); }
+
+  // ---- Titreşim (nudge) ----
+  function shakeScreen() {
+    const sc = $("chatScreen");
+    sc.classList.remove("shaking");
+    void sc.offsetWidth;
+    sc.classList.add("shaking");
+    setTimeout(() => sc.classList.remove("shaking"), 800);
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 200]); } catch (e) {}
+    playNudge();
+  }
+  $("nudgeBtn").onclick = async () => {
+    if (!chatWith) return;
+    if (Date.now() - lastNudge < 10000) { showBanner("Çok sık titreşim gönderemezsin. Biraz bekle."); return; }
+    lastNudge = Date.now();
+    forceScroll = true;
+    shakeScreen();
+    try {
+      await addDoc(collection(db, "chats", chatWith.pairId, "messages"), {
+        from: me.uid, type: "nudge", text: "", createdAt: serverTimestamp()
+      });
+    } catch (e) { showBanner("Titreşim gönderilemedi. " + errText(e)); }
+  };
+
+  // ---- Yeni mesaj izleyicileri (sohbet açık olmasa da ses + rozet) ----
+  function syncWatchers() {
+    const acc = friendships.filter((f) => f.status === "accepted");
+    const ids = new Set(acc.map((f) => f.id));
+    acc.forEach((f) => { if (!watchers[f.id]) watchChat(f.id, otherUid(f)); });
+    Object.keys(watchers).forEach((id) => { if (!ids.has(id)) { watchers[id](); delete watchers[id]; } });
+  }
+  function watchChat(pairId, friendId) {
+    let ready = false;
+    const seen = new Set();
+    const q = query(collection(db, "chats", pairId, "messages"), orderBy("createdAt", "desc"), limit(1));
+    watchers[pairId] = onSnapshot(q, (snap) => {
+      if (snap.metadata.fromCache && !ready) return;
+      if (!ready) { snap.docs.forEach((d) => seen.add(d.id)); ready = true; return; }
+      snap.docChanges().forEach((ch) => {
+        if (ch.type !== "added" || seen.has(ch.doc.id)) return;
+        seen.add(ch.doc.id);
+        const m = ch.doc.data({ serverTimestamps: "estimate" });
+        if (m.from === me.uid) return;
+        onIncoming(pairId, friendId, m);
+      });
+    }, () => {});
+  }
+  function onIncoming(pairId, friendId, m) {
+    const open = chatWith && chatWith.pairId === pairId;
+    if (m.type === "nudge") { if (open) shakeScreen(); else playNudge(); }
+    else playMessage();
+    if (!open) { unread[friendId] = (unread[friendId] || 0) + 1; render(); }
+  }
+
+  // ---- Profil resmi ----
+  async function fileToAvatar(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const S = 128, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      return c.toDataURL("image/jpeg", 0.8);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $("meAvatarBtn").onclick = () => $("photoInput").click();
+  $("photoInput").onchange = async () => {
+    const f = $("photoInput").files[0];
+    $("photoInput").value = "";
+    if (!f || !me) return;
+    try {
+      const data = await fileToAvatar(f);
+      await updateDoc(doc(db, "users", me.uid), { photo: data });
+      myPhoto = data;
+      setAvatar($("meAvatar"), me.displayName || me.email, myPhoto);
+      showBanner("Profil resmin güncellendi.");
+    } catch (e) { showBanner("Resim yüklenemedi. " + errText(e)); }
+  };
+
+  // ---- Ne dinliyorsun ----
+  function setNowText(t) {
+    myNow = t || "";
+    $("nowText").textContent = myNow || "Ne dinliyorsun?";
+  }
+  async function saveNow(t) {
+    $("nowDlg").close();
+    await act(async () => {
+      await updateDoc(doc(db, "users", me.uid), { nowPlaying: t });
+      setNowText(t);
+    });
+  }
+  $("nowBtn").onclick = () => { $("nowInput").value = myNow; $("nowDlg").showModal(); };
+  $("nowForm").addEventListener("submit", (ev) => { ev.preventDefault(); saveNow($("nowInput").value.trim().slice(0, 80)); });
+  $("nowClear").onclick = () => saveNow("");
+  $("nowCancel").onclick = () => $("nowDlg").close();
 
   // Emoji paneli
   function insertAtCursor(input, s) {
