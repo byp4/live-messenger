@@ -59,7 +59,15 @@
   #mainScreen { min-height: 100%; display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; background: #fff; box-shadow: 0 0 24px rgba(30,80,140,.2); }
   .me { background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 55%, #25609f 100%); color: #fff; padding: 14px 16px 16px; }
   .me-top { display: flex; align-items: center; gap: 12px; }
-  .avatar { width: 56px; height: 56px; border-radius: 28%; border: 3px solid #fff; background: linear-gradient(135deg, #bfe0ff, #7db5ea); display: grid; place-items: center; font-size: 26px; font-weight: 600; color: #1d5aa6; flex: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  /* Profil çerçevesi: cam gibi parlak, duruma göre renkli */
+  .avatar { --f1: #eaf5fc; --f2: #bcd9ec; --f3: #8fb6d0; position: relative; width: 56px; height: 56px; padding: 8%; border-radius: 24%; flex: none;
+    background: linear-gradient(150deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%);
+    box-shadow: 0 1px 4px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.8), inset 0 -4px 6px rgba(0,0,0,.14); }
+  .avatar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.18) 45%, rgba(255,255,255,0) 52%); }
+  .avatar .pic { width: 100%; height: 100%; border-radius: 12%; background-color: #e3edf5; background-size: cover; background-position: center; background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(30,60,90,.55), inset 0 2px 4px rgba(0,0,0,.25); }
+  .avatar .pic.default { background-size: 88% auto; background-position: center 82%; background-image: none; background-color: #dbe8f2; }
   .me-name { font-size: 18px; font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .me-status { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
   .dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,.9); flex: none; }
@@ -130,7 +138,6 @@
 
   /* ---------- v4: titreşim, avatar, dinliyorum, rozet ---------- */
   html, body { overflow-x: hidden; }
-  .avatar.has-photo { background-size: cover; background-position: center; color: transparent; }
   .avatar-btn { position: relative; background: none; border: 0; padding: 0; cursor: pointer; flex: none; }
   .cam { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
   .now-btn { margin-top: 8px; width: 100%; text-align: left; font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 5px 12px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -154,13 +161,62 @@
   @media (prefers-reduced-motion: reduce) { .shaking { animation: none; } }
 
   /* ---------- v5: durum çerçevesi, yazıyor şeridi ---------- */
-  .avatar.st-online { border-color: var(--green); }
-  .avatar.st-busy { border-color: var(--red); }
-  .avatar.st-away { border-color: var(--orange); }
-  .avatar.st-offline { border-color: var(--gray); }
-  .avatar.st-none { border-color: var(--line); }
+  .avatar.st-online { --f1: #c9ffb2; --f2: #45e61c; --f3: #1c9e08; }
+  .avatar.st-busy { --f1: #ffc4bc; --f2: #f0402f; --f3: #a3170b; }
+  .avatar.st-away { --f1: #fff7b4; --f2: #ffd817; --f3: #d19a00; }
+  .avatar.st-offline { --f1: #eaf5fc; --f2: #bcd9ec; --f3: #8fb6d0; }
+  .avatar.st-none { --f1: #eaf5fc; --f2: #bcd9ec; --f3: #8fb6d0; }
   .icon-btn.dim { opacity: .4; }
   .typing { min-height: 22px; padding: 2px 14px; font-size: 12.5px; font-style: italic; color: var(--muted); background: #f3f8fd; border-top: 1px solid var(--line); }
+
+  /* ---------- v6: Windows Live Messenger tarzı ana pencere ---------- */
+  #mainScreen { background: #f8fafb; }
+  .wl-title { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; color: #fff; font-size: 14px; text-shadow: 0 1px 1px rgba(0,0,0,.45);
+    background: linear-gradient(180deg, #6f99c9 0%, #3f6eae 48%, #2a5598 52%, #3668aa 100%); border-bottom: 1px solid #1f467f; }
+  .wl-title .logo { width: 22px; height: 22px; flex: none; }
+  .wl-title .t { flex: 1; font-weight: 600; }
+  .wl-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.4); width: 32px; height: 26px; border-radius: 4px; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .wl-btn:active { background: rgba(255,255,255,.3); }
+  .wl-me { display: flex; align-items: center; gap: 12px; margin: 8px 8px 0; padding: 10px 12px; border-radius: 6px; border: 1px solid #fff;
+    background: linear-gradient(180deg, #edf5f9 0%, #d3e5ef 55%, #bfd7e7 100%); box-shadow: 0 0 0 1px #a7c1d6, inset 0 1px 0 #fff; }
+  .wl-me .avatar { width: 72px; height: 72px; }
+  .wl-me .avatar-btn { display: block; }
+  .wl-info { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .wl-l1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .wl-name { font-size: 16px; font-weight: 600; color: #1b2733; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wl-status { font: inherit; font-size: 13px; color: #44566a; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+  .wl-pm { font: inherit; font-size: 13px; font-style: italic; color: #44566a; background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 2px 4px; margin-left: -4px; width: calc(100% + 4px); }
+  .wl-pm::placeholder { color: #6c7f92; }
+  .wl-pm:focus { background: #fff; border-color: #9ab7cf; font-style: normal; color: #1b2733; outline: none; }
+  .wl-icons { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .wl-ib { background: none; border: 1px solid transparent; border-radius: 4px; padding: 2px 4px; cursor: pointer; display: grid; place-items: center; font: inherit; color: #44566a; }
+  .wl-ib:active { background: rgba(255,255,255,.7); border-color: #a7c1d6; }
+  .wl-ib.wl-now { font-size: 13px; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wl-search { display: flex; align-items: center; gap: 6px; padding: 8px 8px; margin-top: 6px; background: #f3f7fa; border-top: 1px solid #dbe6ee; border-bottom: 1px solid #dbe6ee; }
+  .wl-search input { flex: 1; min-width: 0; padding: 7px 10px; font-size: 15px; border-radius: 3px; border: 1px solid #a9bdd0; background: #fff; }
+  .wl-list { flex: 1; overflow-y: auto; background: #f8fafb; padding: 6px 0 24px; }
+  .wl-group { display: flex; align-items: center; gap: 6px; padding: 8px 12px 5px; font-size: 14px; color: #1b2733; cursor: pointer; user-select: none; }
+  .wl-group .tri { color: #7c8b99; font-size: 12px; width: 12px; text-align: center; }
+  .wl-group b { font-weight: 600; }
+  .wl-row { display: flex; align-items: center; gap: 8px; margin: 0 6px; padding: 7px 10px 7px 26px; min-height: 36px; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+  .wl-row:active { background: #dbeaf6; border-color: #b6d1e8; }
+  .wl-row.static { cursor: default; padding-left: 12px; }
+  .wl-row.static:active { background: none; border-color: transparent; }
+  .wl-row .pi { width: 20px; height: 20px; flex: none; }
+  .wl-rt { flex: 1; min-width: 0; font-size: 14px; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wl-row.off .wl-rn { color: #5f6c78; }
+  .wl-rs { color: #7b8791; }
+  .wl-empty { margin: 4px 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* Sohbet: sağdaki resim paneli */
+  .chat-body { flex: 1; min-height: 0; display: flex; }
+  .chat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  .side { width: 96px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 14px 8px; background: #eef5fb; border-left: 1px solid var(--line); }
+  .side .avatar { width: 74px; height: 74px; }
+  .chat-body.collapsed .side { display: none; }
+  .chat-body:not(.collapsed) .mrow .avatar { display: none; }
+  .side-toggle { position: absolute; right: 0; top: 12px; width: 18px; height: 44px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--blue-deep); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; z-index: 2; }
+  .stbtn { display: flex; align-items: center; gap: 10px; text-align: left; }
 </style>
 </head>
 <body>
@@ -215,38 +271,47 @@
   </section>
 </main>
 
-<!-- Ana ekran -->
+<!-- Ana ekran (Windows Live Messenger tarzı) -->
 <main id="mainScreen" class="hidden">
-  <header class="me">
-    <div class="me-top">
-      <button class="avatar-btn" id="meAvatarBtn" type="button" aria-label="Profil resmini değiştir">
-        <div class="avatar" id="meAvatar">?</div>
-        <span class="cam"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#1d5aa6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      </button>
-      <div style="min-width:0">
-        <div class="me-name" id="meName"></div>
-        <div class="me-status">
-          <span class="dot online" id="meDot"></span>
-          <select id="meStatus" aria-label="Durumun">
-            <option value="online">Çevrimiçi</option>
-            <option value="busy">Meşgul</option>
-            <option value="away">Uzakta</option>
-            <option value="offline">Görünmez</option>
-          </select>
-        </div>
+  <div class="wl-title">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4f6"/><stop offset="1" stop-color="#2f78c4"/></linearGradient>
+        <linearGradient id="gg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e892"/><stop offset="1" stop-color="#3fae49"/></linearGradient>
+      </defs>
+      <path d="M6 10h34a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H20l-9 8v-8H6a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="url(#gb2)"/>
+      <path d="M26 24h32a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v7l-8-7H26a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="url(#gg2)"/>
+    </svg>
+    <span class="t" id="wlTitle">Live Messenger</span>
+    <button class="wl-btn" id="logoutBtn" type="button" aria-label="Çıkış yap" title="Çıkış yap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg></button>
+  </div>
+
+  <header class="wl-me">
+    <button class="avatar-btn" id="meAvatarBtn" type="button" aria-label="Profil resmini değiştir"><div class="avatar" id="meAvatar"></div></button>
+    <div class="wl-info">
+      <div class="wl-l1"><span class="wl-name" id="meName"></span><button class="wl-status" id="statusBtn" type="button">(<span id="meStatusText">Çevrimiçi</span>) &#9662;</button></div>
+      <input class="wl-pm" id="mePm" type="text" maxlength="80" placeholder="&lt;Kişisel mesajını yaz&gt;">
+      <div class="wl-icons">
+        <button class="wl-ib" id="photoBtn" type="button" aria-label="Profil resmini değiştir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#4a6f8f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <button class="wl-ib wl-now" id="nowBtn" type="button"><span id="nowText">&#9835; Ne dinliyorsun?</span></button>
       </div>
     </div>
-    <input class="pm" id="mePm" type="text" maxlength="80" placeholder="Kişisel mesajını yaz">
-    <button class="now-btn" id="nowBtn" type="button">&#9835; <span id="nowText">Ne dinliyorsun?</span></button>
+    <select id="meStatus" class="hidden" aria-hidden="true">
+      <option value="online">Çevrimiçi</option>
+      <option value="busy">Meşgul</option>
+      <option value="away">Uzakta</option>
+      <option value="offline">Görünmez</option>
+    </select>
   </header>
   <p class="banner hidden" id="banner" role="alert"></p>
 
-  <section class="list" id="contacts"></section>
+  <div class="wl-search">
+    <input id="searchInput" type="search" placeholder="Kişi ara" autocomplete="off">
+    <button class="wl-ib" id="addBtn" type="button" aria-label="Arkadaş ekle" title="Arkadaş ekle"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="8" r="3.6" fill="#7fc3e8" stroke="#2c78a8" stroke-width="1"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6z" fill="#7fc3e8" stroke="#2c78a8" stroke-width="1"/><circle cx="18" cy="16.5" r="5" fill="#3fae49" stroke="#fff" stroke-width="1"/><path d="M18 14v5M15.5 16.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala" title="Sırala"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#3fae49" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V6M8 6l-3.5 4M8 6l3.5 4"/><path d="M16 4v14M16 18l-3.5-4M16 18l3.5-4"/></svg></button>
+  </div>
 
-  <footer class="bottombar">
-    <button class="btn" id="addBtn">Arkadaş ekle</button>
-    <button class="btn light" id="logoutBtn">Çıkış yap</button>
-  </footer>
+  <section class="wl-list" id="contacts"></section>
 </main>
 
 <!-- Sohbet ekranı -->
@@ -262,8 +327,17 @@
     <button class="icon-btn" id="chatMenu" aria-label="Seçenekler">&#8942;</button>
   </header>
   <p class="banner hidden" id="chatBanner" role="alert"></p>
-  <div class="chat-msgs" id="chatMsgs"></div>
-  <div class="typing" id="typingBar" aria-live="polite"></div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-main">
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="typing" id="typingBar" aria-live="polite"></div>
+      <button class="side-toggle" id="sideToggle" type="button" aria-label="Resim panelini aç/kapat">&#8250;</button>
+    </div>
+    <aside class="side" id="sidePics">
+      <div class="avatar" id="sideFriend"></div>
+      <div class="avatar" id="sideMe"></div>
+    </aside>
+  </div>
   <div class="emo-panel hidden" id="emoPanel"></div>
   <form class="chat-input" id="chatForm" autocomplete="off">
     <button type="button" class="emo-toggle" id="emoToggle" aria-label="Emoji"></button>
@@ -295,6 +369,18 @@
   </div>
 </dialog>
 
+<!-- Durum penceresi -->
+<dialog id="statusDlg">
+  <div class="titlebar">Durumun</div>
+  <div class="dlg-body">
+    <button class="btn light stbtn" data-st="online"><span class="dot online"></span>Çevrimiçi</button>
+    <button class="btn light stbtn" data-st="busy"><span class="dot busy"></span>Meşgul</button>
+    <button class="btn light stbtn" data-st="away"><span class="dot away"></span>Uzakta</button>
+    <button class="btn light stbtn" data-st="offline"><span class="dot offline"></span>Görünmez</button>
+    <button class="btn light" type="button" id="stClose">Kapat</button>
+  </div>
+</dialog>
+
 <!-- Ne dinliyorsun penceresi -->
 <dialog id="nowDlg">
   <div class="titlebar">Ne dinliyorsun?</div>
@@ -316,11 +402,14 @@
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limit, limitToLast, addDoc, onSnapshot, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getDatabase, ref, onValue, set, onDisconnect, serverTimestamp as rtTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   // Uygulama adı: sadece buradan değiştirmen yeterli.
   const APP_NAME = "Live Messenger";
   document.title = APP_NAME;
   document.getElementById("appName").textContent = APP_NAME;
+  document.getElementById("wlTitle").textContent = APP_NAME;
 
   const firebaseConfig = {
     apiKey: "AIzaSyCh52v1OtxQMIqp8XOeYTV5KEqtZQQLcQU",
@@ -334,6 +423,7 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  const rtdb = getDatabase(app);   // çevrimiçi/çevrimdışı bilgisi için
   const $ = (id) => document.getElementById(id);
 
   const STATUS_LABEL = { online: "", busy: "Meşgul", away: "Uzakta", offline: "Çevrimdışı" };
@@ -353,6 +443,10 @@
   let unread = {};            // arkadaş uid -> okunmamış mesaj sayısı
   let watchers = {};          // pairId -> yeni mesaj dinleyicisi
   let lastNudge = 0;
+  let presence = {};          // arkadaş uid -> çevrimiçi mi
+  let presenceUnsubs = {};
+  let presenceUnsub = null;
+  let hideTimer = null;
   let typingUnsub = null;
   let typingHideTimer = null;
   let typingIdleTimer = null;
@@ -375,17 +469,35 @@
     FRAMES.concat("none").forEach((f) => node.classList.remove("st-" + f));
     node.classList.add("st-" + (FRAMES.includes(status) ? status : "none"));
   }
+  // Varsayılan avatar: parlak yeşil kişi figürü (kendi çizimimiz)
+  const BUDDY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d9d93"/><stop offset=".3" stop-color="#4fc23a"/><stop offset=".8" stop-color="#9fe82c"/><stop offset="1" stop-color="#e6ff5c"/></linearGradient></defs>' +
+    '<path d="M10 97C8 77 16 63 33 57c6-2.500 28-2.500 34 0 17 6 25 20 23 40z" fill="url(#g)" stroke="#1f4fa6" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<ellipse cx="50" cy="62" rx="17" ry="6" fill="#4a9fb0" opacity=".4"/><ellipse cx="25" cy="80" rx="4.500" ry="12" fill="#fff" opacity=".28"/><ellipse cx="75" cy="80" rx="4.500" ry="12" fill="#fff" opacity=".18"/>' +
+    '<circle cx="50" cy="31" r="21" fill="url(#g)" stroke="#1f4fa6" stroke-width="2.4"/><ellipse cx="50" cy="19" rx="12" ry="7" fill="#fff" opacity=".5"/><ellipse cx="50" cy="45" rx="13" ry="4" fill="#eaff7a" opacity=".55"/></svg>';
+  const BUDDY_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(BUDDY_SVG);
   function setAvatar(node, name, photo, status) {
     setFrame(node, status);
+    let pic = node.firstElementChild;
+    if (!pic || !pic.classList.contains("pic")) {
+      node.textContent = "";
+      pic = document.createElement("div");
+      pic.className = "pic";
+      node.append(pic);
+    }
     const ok = typeof photo === "string" && photo.length < 60000 && PHOTO_RE.test(photo);
-    node.classList.toggle("has-photo", ok);
-    node.style.backgroundImage = ok ? 'url("' + photo + '")' : "";
-    node.textContent = ok ? "" : (name || "?").trim().charAt(0).toUpperCase();
+    pic.classList.toggle("default", !ok);
+    pic.style.backgroundImage = 'url("' + (ok ? photo : BUDDY_URI) + '")';
   }
   function avatarEl(name, photo, status) {
     const n = el("div", "avatar");
     setAvatar(n, name, photo, status);
     return n;
+  }
+  function refreshMyAvatars() {
+    const nm = me ? (me.displayName || me.email) : "";
+    const st = $("meStatus").value;
+    setAvatar($("meAvatar"), nm, myPhoto, st);
+    setAvatar($("sideMe"), nm, myPhoto, st);
   }
   function otherUid(f) { return f.members.find((m) => m !== me.uid); }
 
@@ -586,10 +698,11 @@
     $("meStatus").value = data.status || "online";
     $("mePm").value = data.personalMessage || "";
     myPhoto = data.photo || "";
-    setAvatar($("meAvatar"), name, myPhoto, data.status || "online");
+    refreshMyAvatars();
     setNowText(data.nowPlaying || "");
     updateDot();
     startListening(user);
+    startPresence(user);
   }
 
   function leave() {
@@ -598,6 +711,8 @@
     Object.values(profileUnsubs).forEach((u) => u()); profileUnsubs = {};
     friendships = []; blocks = []; profiles = {};
     Object.values(watchers).forEach((u) => u()); watchers = {}; unread = {}; myPhoto = ""; myNow = "";
+    Object.values(presenceUnsubs).forEach((u) => u()); presenceUnsubs = {}; presence = {};
+    stopPresence();
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     stopTyping();
     chatWith = null; chatFriend = null; messages = [];
@@ -644,18 +759,62 @@
     for (const id of Object.keys(profileUnsubs)) {
       if (!ids.has(id)) { profileUnsubs[id](); delete profileUnsubs[id]; delete profiles[id]; }
     }
+    for (const id of ids) {
+      if (!presenceUnsubs[id]) {
+        presenceUnsubs[id] = onValue(ref(rtdb, "presence/" + id), (snap) => {
+          const v = snap.val();
+          presence[id] = !!(v && v.online);
+          render();
+        }, () => {});
+      }
+    }
+    for (const id of Object.keys(presenceUnsubs)) {
+      if (!ids.has(id)) { presenceUnsubs[id](); delete presenceUnsubs[id]; delete presence[id]; }
+    }
   }
 
-  // ---- Liste çizimi ----
-  function section(title, count) {
-    const s = el("div", "section");
-    s.append(el("h2", "group", title + " (" + count + ")"));
-    return s;
+  // ---- Liste çizimi (Windows Live Messenger tarzı) ----
+  const collapsed = {};
+  let searchQuery = "";
+  let sortMode = "status";
+  const PI_COL = { online: ["#a8ee74", "#2e9f18"], busy: ["#ff9d92", "#cf2f1d"], away: ["#ffe582", "#d89d00"], offline: ["#dde3e8", "#86929c"] };
+  const piCache = {};
+  function personUri(st) {
+    if (!piCache[st]) {
+      const c = PI_COL[st] || PI_COL.offline;
+      const badge = st === "busy" ? '<circle cx="12.4" cy="12.4" r="3.3" fill="#e5311f" stroke="#fff" stroke-width=".9"/><rect x="10.7" y="11.8" width="3.4" height="1.3" fill="#fff"/>' : "";
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs>' +
+        '<circle cx="8" cy="4.6" r="3.2" fill="url(#g)" stroke="' + c[1] + '" stroke-width=".7"/><path d="M2 14.600C2 10.600 4.600 8.800 8 8.800s6 1.800 6 5.800z" fill="url(#g)" stroke="' + c[1] + '" stroke-width=".7"/>' + badge + "</svg>";
+      piCache[st] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+    return piCache[st];
+  }
+  function personIcon(st) { const i = el("img", "pi"); i.src = personUri(st); i.alt = ""; return i; }
+
+  function group(key, title, countText, rows) {
+    const g = el("div", "wl-sec");
+    const h = el("div", "wl-group");
+    h.append(el("span", "tri", collapsed[key] ? "\u25B8" : "\u25BE"), el("b", null, title), el("span", "c", " (" + countText + ")"));
+    h.onclick = () => { collapsed[key] = !collapsed[key]; render(); };
+    g.append(h);
+    if (!collapsed[key]) rows.forEach((r) => g.append(r));
+    return g;
+  }
+
+  function staticRow(st, name, subText, buttons) {
+    const row = el("div", "wl-row static");
+    const t = el("div", "wl-rt");
+    t.append(el("span", "wl-rn", name));
+    if (subText) t.append(el("span", "wl-rs", " - " + subText));
+    row.append(personIcon(st), t);
+    buttons.forEach((b) => row.append(b));
+    return row;
   }
 
   function render() {
     if (!me) return;
     const box = $("contacts");
+    const keep = box.scrollTop;
     box.replaceChildren();
 
     const incoming = friendships.filter((f) => f.status === "pending" && f.requester !== me.uid);
@@ -666,84 +825,69 @@
         const id = otherUid(f);
         const p = profiles[id] || {};
         const name = p.displayName || (f.names && f.names[id]) || "?";
-        return { f, id, p, name, st: p.status || "offline" };
-      })
-      .sort((a, b) => (RANK[a.st] - RANK[b.st]) || a.name.localeCompare(b.name, "tr"));
+        const st = presence[id] ? (p.status || "online") : "offline";
+        return { f, id, p, name, st };
+      });
+    const onlineCount = friends.filter((x) => x.st !== "offline").length;
+
+    let shown = friends.slice();
+    if (searchQuery) shown = shown.filter((x) => x.name.toLocaleLowerCase("tr").includes(searchQuery));
+    shown.sort(sortMode === "name"
+      ? (a, b) => a.name.localeCompare(b.name, "tr")
+      : (a, b) => (RANK[a.st] - RANK[b.st]) || a.name.localeCompare(b.name, "tr"));
 
     // Gelen istekler
     if (incoming.length) {
-      const s = section("Gelen istekler", incoming.length);
-      incoming.forEach((f) => {
+      const rows = incoming.map((f) => {
         const nm = (f.names && f.names[f.requester]) || "Bilinmeyen";
-        const row = el("div", "row static");
-        const info = el("div", "info");
-        const n = el("div", "nm"); n.append(el("span", "t", nm));
-        info.append(n, el("div", "sub", "Seni arkadaş olarak eklemek istiyor"));
         const ok = el("button", "mini ok", "Kabul et");
         ok.onclick = () => act(() => updateDoc(doc(db, "friendships", f.id), { status: "accepted" }));
         const no = el("button", "mini no", "Reddet");
         no.onclick = () => act(() => deleteDoc(doc(db, "friendships", f.id)));
-        row.append(avatarEl(nm), info, ok, no);
-        s.append(row);
+        return staticRow("offline", nm, "", [ok, no]);
       });
-      box.append(s);
+      box.append(group("incoming", "Gelen istekler", String(incoming.length), rows));
     }
 
     // Arkadaşlar
-    const fs = section("Arkadaşlarım", friends.length);
-    if (!friends.length) {
-      fs.append(el("div", "empty", "Henüz arkadaşın yok. Aşağıdaki Arkadaş ekle düğmesiyle e-posta adresinden birini ekleyebilirsin."));
-    }
-    friends.forEach((x) => {
-      const row = el("div", "row");
-      const info = el("div", "info");
-      const n = el("div", "nm");
-      n.append(el("span", "dot " + x.st), el("span", "t", x.name));
-      if (STATUS_LABEL[x.st]) n.append(el("small", null, "(" + STATUS_LABEL[x.st] + ")"));
-      info.append(n);
-      if (x.p.nowPlaying) info.append(el("div", "sub", "\u266B " + x.p.nowPlaying));
-      if (x.p.personalMessage) info.append(el("div", "sub", x.p.personalMessage));
-      row.append(avatarEl(x.name, x.p.photo, x.st), info);
+    const frows = shown.map((x) => {
+      const row = el("div", "wl-row" + (x.st === "offline" ? " off" : ""));
+      const t = el("div", "wl-rt");
+      t.append(el("span", "wl-rn", x.name + (x.st === "busy" ? " (Meşgul)" : x.st === "away" ? " (Uzakta)" : "")));
+      const sub = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage;
+      if (sub) t.append(el("span", "wl-rs", " - " + sub));
+      row.append(personIcon(x.st), t);
       if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
       row.onclick = () => openChat(x);
-      fs.append(row);
+      return row;
     });
-    box.append(fs);
+    if (!friends.length) frows.push(el("div", "wl-empty", "Henüz arkadaşın yok. Yukarıdaki arkadaş ekle simgesiyle e-posta adresinden birini ekleyebilirsin."));
+    else if (!shown.length) frows.push(el("div", "wl-empty", "Sonuç bulunamadı."));
+    box.append(group("friends", "Arkadaşlar", onlineCount + "/" + friends.length, frows));
 
     // Gönderdiğim istekler
     if (outgoing.length) {
-      const s = section("Bekleyen istekler", outgoing.length);
-      outgoing.forEach((f) => {
+      const rows = outgoing.map((f) => {
         const id = otherUid(f);
         const nm = (f.names && f.names[id]) || "Bilinmeyen";
-        const row = el("div", "row static");
-        const info = el("div", "info");
-        const n = el("div", "nm"); n.append(el("span", "t", nm));
-        info.append(n, el("div", "sub", "Yanıt bekleniyor"));
         const no = el("button", "mini no", "İptal et");
         no.onclick = () => act(() => deleteDoc(doc(db, "friendships", f.id)));
-        row.append(avatarEl(nm), info, no);
-        s.append(row);
+        return staticRow("offline", nm, "yanıt bekleniyor", [no]);
       });
-      box.append(s);
+      box.append(group("outgoing", "Bekleyen istekler", String(outgoing.length), rows));
     }
 
     // Engellediklerim
     if (blocks.length) {
-      const s = section("Engellediklerim", blocks.length);
-      blocks.forEach((b) => {
-        const nm = b.blockedName || "Bilinmeyen";
-        const row = el("div", "row static");
-        const info = el("div", "info");
-        const n = el("div", "nm"); n.append(el("span", "t", nm));
-        info.append(n);
+      const rows = blocks.map((b) => {
         const un = el("button", "mini", "Engeli kaldır");
         un.onclick = () => act(() => deleteDoc(doc(db, "blocks", b.id)));
-        row.append(avatarEl(nm), info, un);
-        s.append(row);
+        return staticRow("offline", b.blockedName || "Bilinmeyen", "", [un]);
       });
-      box.append(s);
+      box.append(group("blocked", "Engellediklerim", String(blocks.length), rows));
     }
+
+    box.scrollTop = keep;
 
     // Açık sohbet varsa başlığı güncelle; arkadaşlık bittiyse sohbeti kapat
     if (chatWith) {
@@ -751,6 +895,13 @@
       if (cx) updateChatHeader(cx); else closeChat();
     }
   }
+
+  $("searchInput").addEventListener("input", () => { searchQuery = $("searchInput").value.trim().toLocaleLowerCase("tr"); render(); });
+  $("sortBtn").onclick = () => {
+    sortMode = sortMode === "status" ? "name" : "status";
+    showBanner(sortMode === "name" ? "Ada göre sıralandı." : "Duruma göre sıralandı.");
+    render();
+  };
 
   // ---- Sohbet ----
   function statusFull(st) {
@@ -761,7 +912,8 @@
     chatFriend = x;
     chatWith.name = x.name;
     setAvatar($("chAvatar"), x.name, x.p.photo, x.st);
-    $("nudgeBtn").classList.toggle("dim", x.st === "busy");
+    setAvatar($("sideFriend"), x.name, x.p.photo, x.st);
+    $("nudgeBtn").classList.toggle("dim", x.p.status === "busy");
     $("chName").textContent = x.name;
     $("chDot").className = "dot " + x.st;
     $("chStatus").textContent = x.st === "online" ? "" : "(" + statusFull(x.st) + ")";
@@ -883,7 +1035,7 @@
   }
   $("nudgeBtn").onclick = async () => {
     if (!chatWith) return;
-    if (chatFriend && chatFriend.st === "busy") { showBanner(chatWith.name + " meşgul, titreşim gönderilemez."); return; }
+    if (chatFriend && chatFriend.p && chatFriend.p.status === "busy") { showBanner(chatWith.name + " meşgul, titreşim gönderilemez."); return; }
     if (Date.now() - lastNudge < 10000) { showBanner("Çok sık titreşim gönderemezsin. Biraz bekle."); return; }
     lastNudge = Date.now();
     forceScroll = true;
@@ -940,6 +1092,7 @@
     } finally { URL.revokeObjectURL(url); }
   }
   $("meAvatarBtn").onclick = () => $("photoInput").click();
+  $("photoBtn").onclick = () => $("photoInput").click();
   $("photoInput").onchange = async () => {
     const f = $("photoInput").files[0];
     $("photoInput").value = "";
@@ -948,7 +1101,7 @@
       const data = await fileToAvatar(f);
       await updateDoc(doc(db, "users", me.uid), { photo: data });
       myPhoto = data;
-      setAvatar($("meAvatar"), me.displayName || me.email, myPhoto, $("meStatus").value);
+      refreshMyAvatars();
       showBanner("Profil resmin güncellendi.");
     } catch (e) { showBanner("Resim yüklenemedi. " + errText(e)); }
   };
@@ -956,7 +1109,7 @@
   // ---- Ne dinliyorsun ----
   function setNowText(t) {
     myNow = t || "";
-    $("nowText").textContent = myNow || "Ne dinliyorsun?";
+    $("nowText").textContent = "\u266B " + (myNow || "Ne dinliyorsun?");
   }
   async function saveNow(t) {
     $("nowDlg").close();
@@ -994,6 +1147,50 @@
     if (now - lastTypingSent > 2500) { lastTypingSent = now; sendTyping(true); }
     typingIdleTimer = setTimeout(() => { lastTypingSent = 0; sendTyping(false); }, 4000);
   });
+
+  // ---- Çevrimiçi / çevrimdışı (Realtime Database) ----
+  function startPresence(user) {
+    let connected = false;
+    presenceUnsub = onValue(ref(rtdb, ".info/connected"), (snap) => {
+      if (snap.val() !== true) return;
+      connected = true;
+      const r = ref(rtdb, "presence/" + user.uid);
+      // Bağlantı koparsa (uygulama kapanırsa) sunucu otomatik "çevrimdışı" yazar
+      onDisconnect(r).set({ online: false, at: rtTimestamp() })
+        .then(() => set(r, { online: true, at: rtTimestamp() }))
+        .catch(() => {});
+    });
+    setTimeout(() => {
+      if (!connected && me && me.uid === user.uid) showBanner("Çevrimiçi bilgisi için Realtime Database'i kurman gerekiyor.", true);
+    }, 10000);
+  }
+  function stopPresence() {
+    if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+    clearTimeout(hideTimer);
+  }
+  // Uygulama arka plana atılırsa 30 sn sonra çevrimdışı say, geri dönünce çevrimiçi yap
+  document.addEventListener("visibilitychange", () => {
+    if (!me) return;
+    clearTimeout(hideTimer);
+    const r = ref(rtdb, "presence/" + me.uid);
+    if (document.hidden) hideTimer = setTimeout(() => set(r, { online: false, at: rtTimestamp() }).catch(() => {}), 30000);
+    else set(r, { online: true, at: rtTimestamp() }).catch(() => {});
+  });
+
+  // ---- Sohbet yan paneli (iki profil resmi) ----
+  const SIDE_KEY = "lm_side_collapsed";
+  let sideCollapsed = false;
+  try { sideCollapsed = localStorage.getItem(SIDE_KEY) === "1"; } catch (e) {}
+  function applySide() {
+    $("chatBody").classList.toggle("collapsed", sideCollapsed);
+    $("sideToggle").textContent = sideCollapsed ? "\u2039" : "\u203A";
+  }
+  applySide();
+  $("sideToggle").onclick = () => {
+    sideCollapsed = !sideCollapsed;
+    applySide();
+    try { localStorage.setItem(SIDE_KEY, sideCollapsed ? "1" : "0"); } catch (e) {}
+  };
 
   // Emoji paneli
   function insertAtCursor(input, s) {
@@ -1110,17 +1307,32 @@
   });
 
   // ---- Durum ve kişisel mesaj ----
-  function updateDot() { $("meDot").className = "dot " + $("meStatus").value; setFrame($("meAvatar"), $("meStatus").value); }
-  $("meStatus").onchange = () => {
+  function updateDot() {
+    const st = $("meStatus").value;
+    setFrame($("meAvatar"), st);
+    setFrame($("sideMe"), st);
+    $("meStatusText").textContent = st === "offline" ? "Görünmez" : statusFull(st);
+  }
+  function onMyStatusChange() {
     updateDot();
     if (me) act(() => updateDoc(doc(db, "users", me.uid), { status: $("meStatus").value }));
-  };
+  }
+  $("statusBtn").onclick = () => $("statusDlg").showModal();
+  $("stClose").onclick = () => $("statusDlg").close();
+  $("statusDlg").querySelectorAll("[data-st]").forEach((b) => {
+    b.onclick = () => { $("meStatus").value = b.dataset.st; $("statusDlg").close(); onMyStatusChange(); };
+  });
   $("mePm").onchange = () => {
     if (me) act(() => updateDoc(doc(db, "users", me.uid), { personalMessage: $("mePm").value.trim() }));
   };
 
   // ---- Çıkış ----
-  $("logoutBtn").onclick = () => signOut(auth);
+  $("logoutBtn").onclick = async () => {
+    try {
+      if (me) await Promise.race([set(ref(rtdb, "presence/" + me.uid), { online: false, at: rtTimestamp() }), new Promise((r) => setTimeout(r, 1500))]);
+    } catch (e) {}
+    signOut(auth);
+  };
 
   // ---- Servis çalışanı ----
   if ("serviceWorker" in navigator) {
