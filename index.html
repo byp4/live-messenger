@@ -60,7 +60,7 @@
   .me { background: linear-gradient(180deg, #62a6e8 0%, #2f72bb 55%, #25609f 100%); color: #fff; padding: 14px 16px 16px; }
   .me-top { display: flex; align-items: center; gap: 12px; }
   /* Profil çerçevesi: cam gibi parlak, duruma göre renkli */
-  .avatar { --f1: #eaf5fc; --f2: #bcd9ec; --f3: #8fb6d0; position: relative; width: 56px; height: 56px; padding: 8%; border-radius: 24%; flex: none;
+  .avatar { --f1: #eaf5fc; --f2: #bcd9ec; --f3: #8fb6d0; --sz: 56px; position: relative; width: var(--sz); height: var(--sz); padding: calc(var(--sz) * .08); border-radius: 24%; flex: none;
     background: linear-gradient(150deg, var(--f1) 0%, var(--f2) 45%, var(--f3) 100%);
     box-shadow: 0 1px 4px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.8), inset 0 -4px 6px rgba(0,0,0,.14); }
   .avatar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -179,7 +179,7 @@
   .wl-btn:active { background: rgba(255,255,255,.3); }
   .wl-me { display: flex; align-items: center; gap: 12px; margin: 8px 8px 0; padding: 10px 12px; border-radius: 6px; border: 1px solid #fff;
     background: linear-gradient(180deg, #edf5f9 0%, #d3e5ef 55%, #bfd7e7 100%); box-shadow: 0 0 0 1px #a7c1d6, inset 0 1px 0 #fff; }
-  .wl-me .avatar { width: 72px; height: 72px; }
+  .wl-me .avatar { --sz: 72px; }
   .wl-me .avatar-btn { display: block; }
   .wl-info { flex: 1; min-width: 0; display: grid; gap: 3px; }
   .wl-l1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
@@ -217,6 +217,60 @@
   .chat-body:not(.collapsed) .mrow .avatar { display: none; }
   .side-toggle { position: absolute; right: 0; top: 12px; width: 18px; height: 44px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--blue-deep); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; z-index: 2; }
   .stbtn { display: flex; align-items: center; gap: 10px; text-align: left; }
+
+  /* ---------- v7: WLM sohbet penceresi ---------- */
+  #chatScreen { background: linear-gradient(180deg, #b9d6f1 0%, #d4e7f8 38%, #c3dbf1 100%); }
+  .cw-title { display: flex; align-items: center; gap: 8px; padding: 5px 0 5px 10px; color: #12263a; font-size: 13px; text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    background: linear-gradient(180deg, #dcecfb 0%, #b0d0ee 48%, #93bde8 52%, #aacdee 100%); border-bottom: 1px solid #6f9ac4; }
+  .cw-title .logo { width: 18px; height: 18px; flex: none; }
+  .cw-title .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cw-close { width: 44px; height: 24px; margin: -5px 6px -5px 0; align-self: flex-start; border: 1px solid #6b1a12; border-top: 0; border-radius: 0 0 5px 5px; color: #fff; font-size: 13px; line-height: 1; cursor: pointer; padding: 0;
+    background: linear-gradient(180deg, #eeb0a6 0%, #d4523f 48%, #b92612 52%, #da6250 100%); text-shadow: 0 1px 1px rgba(0,0,0,.4); }
+  .cw-close:active { filter: brightness(.9); }
+  .cw-toolbar { display: flex; align-items: center; gap: 2px; padding: 2px 6px; overflow-x: auto;
+    background: linear-gradient(180deg, #62aee9 0%, #3189da 50%, #2674c6 51%, #3b8bd9 100%); border-bottom: 1px solid #1d5fa5; }
+  .cw-tb { font: inherit; font-size: 14px; color: #fff; background: none; border: 1px solid transparent; border-radius: 4px; padding: 7px 11px; cursor: pointer; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+  .cw-tb:active { background: rgba(255,255,255,.25); border-color: rgba(255,255,255,.5); }
+  .cw-tb.dim { opacity: .5; }
+
+  .cw-body { flex: 1; min-height: 0; display: flex; gap: 6px; padding: 6px; }
+  .cw-pics { width: 108px; flex: none; display: flex; flex-direction: column; justify-content: space-between; }
+  .cw-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cw-pics .avatar { --sz: 104px; }
+  .cw-rbtns { display: flex; gap: 5px; }
+  .cw-round { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #6d93b8; background: radial-gradient(circle at 40% 35%, #ffffff, #cde1f3); color: #34597e; font-size: 9px; line-height: 1; padding: 0; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .cw-round:active { filter: brightness(.92); }
+  .cw-body.collapsed .cw-pics { display: none; }
+  .cw-body:not(.collapsed) #picOpen { display: none; }
+
+  .cw-right { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .cw-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid #8fb0cf; border-radius: 3px; }
+  .cw-head { display: flex; align-items: flex-start; gap: 6px; padding: 9px 10px 7px; background: linear-gradient(180deg, #e6f0f9 0%, #ffffff 100%); border-bottom: 1px solid #dbe6ee; }
+  .cw-head .cw-htxt { flex: 1; min-width: 0; }
+  .cw-hname { display: flex; align-items: baseline; gap: 8px; font-size: 19px; color: #1f1f1f; line-height: 1.2; min-width: 0; }
+  .cw-hname #chName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cw-hname small { font-size: 13px; color: #666; flex: none; }
+  .cw-hsub { font-size: 13px; color: #444; margin-top: 2px; min-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cw-msgs { display: block; gap: 0; padding: 8px 12px 6px; background: #fff; font-size: 14.5px; }
+  .cw-says { color: #6a6a6a; font-size: 13px; margin-top: 10px; }
+  .cw-says:first-child { margin-top: 0; }
+  .cw-line { position: relative; margin-top: 2px; padding-left: 16px; color: #111; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cw-line::before { content: "\25AA"; position: absolute; left: 3px; color: #555; }
+  .cw-sys { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px; color: #666; font-size: 13px; }
+  .cw-last { margin-top: 12px; color: #8a8a8a; font-size: 12.5px; }
+  .cw-panel .typing { border-top: 0; background: #fff; min-height: 20px; padding: 0 12px 4px; }
+
+  .cw-right .emo-panel { grid-template-columns: repeat(5, 1fr); border: 1px solid #8fb0cf; border-radius: 3px; padding: 4px; }
+  .cw-compose { display: block; padding: 0; gap: 0; }
+  .cw-inputwrap { position: relative; }
+  .cw-inputwrap::before { content: ""; position: absolute; left: -9px; bottom: 12px; border: 9px solid transparent; border-left: 0; border-right-color: #8fb0cf; }
+  .cw-inputwrap::after { content: ""; position: absolute; left: -7px; bottom: 13px; border: 8px solid transparent; border-left: 0; border-right-color: #fff; z-index: 1; }
+  .cw-compose textarea { display: block; width: 100%; height: 64px; resize: none; font: inherit; font-size: 15px; line-height: 1.35; padding: 6px 8px; border: 1px solid #8fb0cf; border-radius: 3px; background: #fff; color: #111; }
+  .cw-ctools { display: flex; align-items: center; gap: 4px; padding-top: 5px; }
+  .cw-ico { display: flex; align-items: center; gap: 2px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 3px 5px; cursor: pointer; color: #34597e; font-size: 11px; }
+  .cw-ico:active { background: rgba(255,255,255,.7); border-color: #a7c1d6; }
+  .cw-ico .emo { width: 24px; height: 24px; vertical-align: 0; }
+  .cw-send { margin-left: auto; padding: 6px 14px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -314,36 +368,68 @@
   <section class="wl-list" id="contacts"></section>
 </main>
 
-<!-- Sohbet ekranı -->
+<!-- Sohbet ekranı (Windows Live Messenger sohbet penceresi tarzı) -->
 <main id="chatScreen" class="hidden">
-  <header class="chat-head">
-    <button class="icon-btn" id="chatBack" aria-label="Geri">&#8592;</button>
-    <div class="avatar" id="chAvatar">?</div>
-    <div class="ch-info">
-      <div class="ch-name"><span class="dot offline" id="chDot"></span><span class="t" id="chName"></span><small id="chStatus"></small></div>
-      <div class="ch-sub" id="chSub"></div>
-    </div>
-    <button class="icon-btn" id="nudgeBtn" aria-label="Titreşim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4"/></svg></button>
-    <button class="icon-btn" id="chatMenu" aria-label="Seçenekler">&#8942;</button>
-  </header>
-  <p class="banner hidden" id="chatBanner" role="alert"></p>
-  <div class="chat-body" id="chatBody">
-    <div class="chat-main">
-      <div class="chat-msgs" id="chatMsgs"></div>
-      <div class="typing" id="typingBar" aria-live="polite"></div>
-      <button class="side-toggle" id="sideToggle" type="button" aria-label="Resim panelini aç/kapat">&#8250;</button>
-    </div>
-    <aside class="side" id="sidePics">
-      <div class="avatar" id="sideFriend"></div>
-      <div class="avatar" id="sideMe"></div>
-    </aside>
+  <div class="cw-title">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4f6"/><stop offset="1" stop-color="#2f78c4"/></linearGradient>
+        <linearGradient id="gg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e892"/><stop offset="1" stop-color="#3fae49"/></linearGradient>
+      </defs>
+      <path d="M6 10h34a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H20l-9 8v-8H6a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="url(#gb3)"/>
+      <path d="M26 24h32a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v7l-8-7H26a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="url(#gg3)"/>
+    </svg>
+    <span class="t" id="cwTitle"></span>
+    <button class="cw-close" id="chatBack" type="button" aria-label="Sohbeti kapat" title="Sohbeti kapat">&#10005;</button>
   </div>
-  <div class="emo-panel hidden" id="emoPanel"></div>
-  <form class="chat-input" id="chatForm" autocomplete="off">
-    <button type="button" class="emo-toggle" id="emoToggle" aria-label="Emoji"></button>
-    <input id="chatInput" type="text" maxlength="500" placeholder="Mesaj yaz..." enterkeyhint="send" autocomplete="off">
-    <button class="btn" type="submit" id="chatSend">Gönder</button>
-  </form>
+  <div class="cw-toolbar">
+    <button class="cw-tb" id="nudgeBtn" type="button">Titreşim</button>
+    <button class="cw-tb" id="blockBtn" type="button">Engelle</button>
+    <button class="cw-tb" id="removeBtn" type="button">Arkadaşlıktan çıkar</button>
+  </div>
+  <p class="banner hidden" id="chatBanner" role="alert"></p>
+
+  <div class="cw-body" id="chatBody">
+    <aside class="cw-pics" id="sidePics">
+      <div class="cw-pic">
+        <button class="cw-round" id="picCollapseTop" type="button" aria-label="Resimleri gizle">&#9662;</button>
+        <div class="avatar" id="sideFriend"></div>
+      </div>
+      <div class="cw-pic">
+        <div class="cw-rbtns">
+          <button class="cw-round" id="picCollapseBottom" type="button" aria-label="Resimleri gizle">&#9662;</button>
+          <button class="cw-round" id="chatPhotoBtn" type="button" aria-label="Profil resmini değiştir"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#34597e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        </div>
+        <div class="avatar" id="sideMe"></div>
+      </div>
+    </aside>
+
+    <div class="cw-right">
+      <section class="cw-panel">
+        <div class="cw-head">
+          <button class="cw-round" id="picOpen" type="button" aria-label="Resimleri göster">&#9656;</button>
+          <div class="cw-htxt">
+            <div class="cw-hname"><span id="chName"></span><small id="chStatus"></small></div>
+            <div class="cw-hsub" id="chSub"></div>
+          </div>
+        </div>
+        <div class="chat-msgs cw-msgs" id="chatMsgs"></div>
+        <div class="typing" id="typingBar" aria-live="polite"></div>
+      </section>
+
+      <div class="emo-panel hidden" id="emoPanel"></div>
+
+      <form class="cw-compose" id="chatForm" autocomplete="off">
+        <div class="cw-inputwrap">
+          <textarea id="chatInput" rows="2" maxlength="500" placeholder="Mesaj yaz..." enterkeyhint="send"></textarea>
+        </div>
+        <div class="cw-ctools">
+          <button class="cw-ico" id="emoToggle" type="button" aria-label="Emoji"><span>&#9662;</span></button>
+          <button class="btn cw-send" type="submit" id="chatSend">Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </main>
 
 <!-- Arkadaş ekle penceresi -->
@@ -911,49 +997,61 @@
   function updateChatHeader(x) {
     chatFriend = x;
     chatWith.name = x.name;
-    setAvatar($("chAvatar"), x.name, x.p.photo, x.st);
+    $("cwTitle").textContent = x.name;
+    $("chName").textContent = x.name;
+    $("chStatus").textContent = "(" + statusFull(x.st) + ")";
+    $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || "");
     setAvatar($("sideFriend"), x.name, x.p.photo, x.st);
     $("nudgeBtn").classList.toggle("dim", x.p.status === "busy");
-    $("chName").textContent = x.name;
-    $("chDot").className = "dot " + x.st;
-    $("chStatus").textContent = x.st === "online" ? "" : "(" + statusFull(x.st) + ")";
-    $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || (x.st === "online" ? "Çevrimiçi" : statusFull(x.st)));
   }
 
-  function dayLabel(t) {
-    const today = new Date();
-    const yest = new Date(); yest.setDate(today.getDate() - 1);
-    if (t.toDateString() === today.toDateString()) return "Bugün";
-    if (t.toDateString() === yest.toDateString()) return "Dün";
-    return t.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  function nudgeIcon() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    [["viewBox", "0 0 24 24"], ["width", "16"], ["height", "16"], ["fill", "none"], ["stroke", "#2f78c0"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]
+      .forEach(([k, v]) => svg.setAttribute(k, v));
+    const r = document.createElementNS(ns, "rect");
+    [["x", "8"], ["y", "3"], ["width", "8"], ["height", "18"], ["rx", "2"]].forEach(([k, v]) => r.setAttribute(k, v));
+    const pth = document.createElementNS(ns, "path");
+    pth.setAttribute("d", "M4 8v8M2 10v4M20 8v8M22 10v4");
+    svg.append(r, pth);
+    return svg;
   }
 
+  // Sohbet kaydı: "Ad diyor ki:" + maddeli satırlar (Windows Live Messenger gibi)
   function renderMessages() {
     if (!chatWith) return;
     const box = $("chatMsgs");
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
     box.replaceChildren();
-    if (!messages.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
     const myName = me.displayName || me.email;
-    let lastDay = "";
+    if (!messages.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
+    let lastFrom = null;
+    let lastIncoming = null;
     messages.forEach((m) => {
-      const t = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
-      const day = t.toDateString();
-      if (day !== lastDay) { lastDay = day; box.append(el("div", "day", dayLabel(t))); }
       const mine = m.from === me.uid;
+      const t = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
       if (m.type === "nudge") {
-        box.append(el("div", "sys", mine ? "Titreşim gönderdin!" : chatWith.name + " sana titreşim gönderdi!"));
+        const sys = el("div", "cw-sys");
+        sys.append(nudgeIcon(), el("span", null, mine ? "Titreşim gönderdin!" : chatWith.name + " sana titreşim gönderdi!"));
+        box.append(sys);
+        lastFrom = null;
+        if (!mine) lastIncoming = t;
         return;
       }
-      const row = el("div", "mrow " + (mine ? "mine" : "theirs"));
-      const col = el("div", "mcol");
-      const bubble = el("div", "bubble");
-      bubble.append(richText(m.text || ""));
-      col.append(bubble, el("div", "mtime", t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })));
-      const theirPhoto = chatFriend && chatFriend.p ? chatFriend.p.photo : "";
-      row.append(mine ? avatarEl(myName, myPhoto, $("meStatus").value) : avatarEl(chatWith.name, theirPhoto, chatFriend ? chatFriend.st : "none"), col);
-      box.append(row);
+      if (m.from !== lastFrom) {
+        box.append(el("div", "cw-says", (mine ? myName : chatWith.name) + " diyor ki:"));
+        lastFrom = m.from;
+      }
+      const line = el("div", "cw-line");
+      line.append(richText(m.text || ""));
+      box.append(line);
+      if (!mine) lastIncoming = t;
     });
+    if (lastIncoming) {
+      box.append(el("div", "cw-last", "Son mesaj " + lastIncoming.toLocaleDateString("tr-TR") + " tarihinde saat " +
+        lastIncoming.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "'te alındı."));
+    }
     if (forceScroll || nearBottom) box.scrollTop = box.scrollHeight;
   }
 
@@ -998,7 +1096,8 @@
   }
   window.addEventListener("popstate", () => { if (chatWith) closeChat(true); });
   $("chatBack").onclick = () => closeChat();
-  $("chatMenu").onclick = () => { if (chatFriend) openFriend(chatFriend); };
+  $("blockBtn").onclick = () => { if (chatFriend) { target = chatFriend; $("fdBlock").onclick(); } };
+  $("removeBtn").onclick = () => { if (chatFriend) { target = chatFriend; $("fdRemove").onclick(); } };
 
   // ---- Sesler (kendi ürettiğimiz kısa tonlar) ----
   let actx = null;
@@ -1177,20 +1276,19 @@
     else set(r, { online: true, at: rtTimestamp() }).catch(() => {});
   });
 
-  // ---- Sohbet yan paneli (iki profil resmi) ----
+  // ---- Sohbet resim sütunu (açılır/kapanır) ----
   const SIDE_KEY = "lm_side_collapsed";
   let sideCollapsed = false;
   try { sideCollapsed = localStorage.getItem(SIDE_KEY) === "1"; } catch (e) {}
-  function applySide() {
-    $("chatBody").classList.toggle("collapsed", sideCollapsed);
-    $("sideToggle").textContent = sideCollapsed ? "\u2039" : "\u203A";
-  }
+  function applySide() { $("chatBody").classList.toggle("collapsed", sideCollapsed); }
   applySide();
-  $("sideToggle").onclick = () => {
+  function toggleSide() {
     sideCollapsed = !sideCollapsed;
     applySide();
     try { localStorage.setItem(SIDE_KEY, sideCollapsed ? "1" : "0"); } catch (e) {}
-  };
+  }
+  ["picCollapseTop", "picCollapseBottom", "picOpen"].forEach((id) => { $(id).onclick = toggleSide; });
+  $("chatPhotoBtn").onclick = () => $("photoInput").click();
 
   // Emoji paneli
   function insertAtCursor(input, s) {
@@ -1208,8 +1306,12 @@
     b.onclick = () => insertAtCursor($("chatInput"), EMO[name].k[0] + " ");
     $("emoPanel").append(b);
   });
-  $("emoToggle").append(emoImg("smile"));
+  $("emoToggle").prepend(emoImg("smile"));
   $("emoToggle").onclick = () => $("emoPanel").classList.toggle("hidden");
+
+  $("chatInput").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("chatForm").requestSubmit(); }
+  });
 
   // Mesaj gönder
   $("chatForm").addEventListener("submit", async (ev) => {
