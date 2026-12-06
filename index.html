@@ -271,6 +271,40 @@
   .cw-ico:active { background: rgba(255,255,255,.7); border-color: #a7c1d6; }
   .cw-ico .emo { width: 24px; height: 24px; vertical-align: 0; }
   .cw-send { margin-left: auto; padding: 6px 14px; font-size: 14px; }
+
+  /* ---------- v8: cam gibi çerçeve, yeni araç satırı, dosyalar ---------- */
+  .avatar { padding: calc(var(--sz) * .1); border-radius: 17%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.62) 46%, rgba(255,255,255,0) 54%),
+      linear-gradient(180deg, var(--f1) 0%, var(--f2) 52%, var(--f3) 100%);
+    box-shadow: 0 0 0 1px var(--edge, #7fa3be), 0 2px 7px rgba(0,0,0,.28), 0 0 12px var(--glow, rgba(120,170,210,.4)), inset 0 0 0 1px rgba(255,255,255,.9), inset 0 -5px 8px rgba(0,0,0,.14); }
+  .avatar::after { background: radial-gradient(110% 55% at 28% 4%, rgba(255,255,255,.75), rgba(255,255,255,0) 62%); }
+  .avatar .pic { border-radius: 6%; box-shadow: 0 0 0 1px rgba(255,255,255,.55), inset 0 0 0 1px rgba(30,55,80,.65), inset 0 2px 5px rgba(0,0,0,.3); }
+  .avatar.st-online { --f1: #e6ffd9; --f2: #6ae83a; --f3: #1ba308; --edge: #1c8a0a; --glow: rgba(70,220,40,.5); }
+  .avatar.st-busy { --f1: #ffe3df; --f2: #f35a4a; --f3: #b3190d; --edge: #9a1409; --glow: rgba(240,70,55,.5); }
+  .avatar.st-away { --f1: #fffbd2; --f2: #ffdf33; --f3: #d49c00; --edge: #b88400; --glow: rgba(255,215,40,.5); }
+  .avatar.st-offline, .avatar.st-none { --f1: #f6fbff; --f2: #c3dff1; --f3: #92b9d4; --edge: #7fa3be; --glow: rgba(120,170,210,.4); }
+
+  .cw-compose textarea { height: 86px; padding: 6px 8px 34px; }
+  .cw-send { position: absolute; right: 6px; bottom: 6px; z-index: 2; margin: 0; padding: 4px 12px; font-size: 13px; }
+  .cw-ctools { flex-wrap: wrap; gap: 0; }
+  .cw-ico { min-width: 34px; height: 34px; padding: 3px 4px; justify-content: center; }
+  .cw-ico svg { width: 22px; height: 22px; }
+  .cw-ico .fa { font: 700 17px/1 Georgia, serif; color: #2f4f7a; border-bottom: 3px solid #3b8bd9; padding: 0 2px; }
+
+  .cw-img { display: block; max-width: calc(100% - 16px); max-height: 210px; margin: 4px 0 4px 16px; border: 1px solid #cdd9e5; border-radius: 3px; cursor: zoom-in; }
+  .cw-audio { margin: 4px 0 4px 16px; padding: 7px 9px; border: 1px solid #cdd9e5; border-radius: 4px; background: #f6fafd; font-size: 13px; display: grid; gap: 6px; justify-items: start; }
+  .cw-audio audio { width: 100%; max-width: 230px; }
+  .cw-dl { color: var(--blue-deep); font-size: 13px; }
+  .imgdlg { width: auto; max-width: 96vw; background: #000; border: 0; border-radius: 6px; }
+  .imgdlg img { display: block; max-width: 96vw; max-height: 92vh; }
+  #fontColors { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { width: 30px; height: 30px; border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px #b9d0e8; cursor: pointer; padding: 0; }
+  .swatch.sel { box-shadow: 0 0 0 3px var(--blue); }
+  .fs-row { display: flex; gap: 8px; }
+  .fs-row .btn { flex: 1; }
+  .btn.light.on { background: #cfe3f8; border-color: #2d7bd0; }
+  .fs-preview { padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-height: 44px; }
 </style>
 </head>
 <body>
@@ -422,10 +456,15 @@
       <form class="cw-compose" id="chatForm" autocomplete="off">
         <div class="cw-inputwrap">
           <textarea id="chatInput" rows="2" maxlength="500" placeholder="Mesaj yaz..." enterkeyhint="send"></textarea>
+          <button class="btn cw-send" type="submit" id="chatSend">Gönder</button>
         </div>
         <div class="cw-ctools">
           <button class="cw-ico" id="emoToggle" type="button" aria-label="Emoji"><span>&#9662;</span></button>
-          <button class="btn cw-send" type="submit" id="chatSend">Gönder</button>
+          <button class="cw-ico" id="nudgeBtn2" type="button" aria-label="Titreşim gönder" title="Titreşim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4"/></svg></button>
+          <button class="cw-ico" id="fontBtn" type="button" aria-label="Yazı stili" title="Yazı stili"><span class="fa">A</span></button>
+          <button class="cw-ico" id="imgBtn" type="button" aria-label="Resim gönder" title="Resim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg></button>
+          <button class="cw-ico" id="camBtn" type="button" aria-label="Kamera" title="Kamerayla fotoğraf çek"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          <button class="cw-ico" id="audioBtn" type="button" aria-label="Müzik gönder" title="Müzik / ses dosyası gönder"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
         </div>
       </form>
     </div>
@@ -454,6 +493,35 @@
     <button class="btn light" id="fdClose">Kapat</button>
   </div>
 </dialog>
+
+<!-- Yazı stili penceresi -->
+<dialog id="fontDlg">
+  <div class="titlebar">Yazı stili</div>
+  <div class="dlg-body">
+    <label>Yazı tipi
+      <select id="fontFamily"></select>
+    </label>
+    <label>Boyut
+      <select id="fontSize"></select>
+    </label>
+    <div id="fontColors"></div>
+    <div class="fs-row">
+      <button class="btn light" type="button" id="fontBold"><b>K</b> Kalın</button>
+      <button class="btn light" type="button" id="fontItalic"><i>İ</i> İtalik</button>
+    </div>
+    <div class="fs-preview" id="fontPreview">Örnek yazı :)</div>
+    <button class="btn" type="button" id="fontSave">Kaydet</button>
+    <button class="btn light" type="button" id="fontReset">Varsayılana dön</button>
+    <button class="btn light" type="button" id="fontClose">Kapat</button>
+  </div>
+</dialog>
+
+<!-- Resim büyütme -->
+<dialog id="imgDlg" class="imgdlg"><img id="imgBig" alt=""></dialog>
+
+<input type="file" id="imgInput" accept="image/*" class="hidden">
+<input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="audioInput" accept="audio/*,.mp3" class="hidden">
 
 <!-- Durum penceresi -->
 <dialog id="statusDlg">
@@ -801,6 +869,7 @@
     stopPresence();
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     stopTyping();
+    cleanupAudio();
     chatWith = null; chatFriend = null; messages = [];
     $("chatScreen").classList.add("hidden");
     $("contacts").replaceChildren();
@@ -1003,6 +1072,7 @@
     $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || "");
     setAvatar($("sideFriend"), x.name, x.p.photo, x.st);
     $("nudgeBtn").classList.toggle("dim", x.p.status === "busy");
+    $("nudgeBtn2").classList.toggle("dim", x.p.status === "busy");
   }
 
   function nudgeIcon() {
@@ -1019,6 +1089,8 @@
   }
 
   // Sohbet kaydı: "Ad diyor ki:" + maddeli satırlar (Windows Live Messenger gibi)
+  function validPhoto(x) { return typeof x === "string" && x.length < 450000 && PHOTO_RE.test(x); }
+
   function renderMessages() {
     if (!chatWith) return;
     const box = $("chatMsgs");
@@ -1026,27 +1098,37 @@
     box.replaceChildren();
     const myName = me.displayName || me.email;
     if (!messages.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
-    let lastFrom = null;
-    let lastIncoming = null;
+    let lastFrom = null, lastKind = null, lastIncoming = null;
     messages.forEach((m) => {
       const mine = m.from === me.uid;
       const t = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
+      if (!mine) lastIncoming = t;
       if (m.type === "nudge") {
         const sys = el("div", "cw-sys");
         sys.append(nudgeIcon(), el("span", null, mine ? "Titreşim gönderdin!" : chatWith.name + " sana titreşim gönderdi!"));
         box.append(sys);
-        lastFrom = null;
-        if (!mine) lastIncoming = t;
-        return;
+        return;   // aynı kişi devam ederse başlık tekrar yazılmaz
       }
-      if (m.from !== lastFrom) {
-        box.append(el("div", "cw-says", (mine ? myName : chatWith.name) + " diyor ki:"));
-        lastFrom = m.from;
+      const kind = m.type === "text" ? "says" : "sends";
+      if (m.from !== lastFrom || kind !== lastKind) {
+        box.append(el("div", "cw-says", (mine ? myName : chatWith.name) + (kind === "says" ? " diyor ki:" : " gönderiyor:")));
+        lastFrom = m.from; lastKind = kind;
       }
-      const line = el("div", "cw-line");
-      line.append(richText(m.text || ""));
-      box.append(line);
-      if (!mine) lastIncoming = t;
+      if (m.type === "image") {
+        if (validPhoto(m.img)) {
+          const img = el("img", "cw-img");
+          img.src = m.img; img.alt = "Resim";
+          img.onclick = () => { $("imgBig").src = m.img; $("imgDlg").showModal(); };
+          box.append(img);
+        } else box.append(el("div", "cw-line", "(resim gösterilemiyor)"));
+      } else if (m.type === "audio") {
+        box.append(audioCard(m));
+      } else {
+        const line = el("div", "cw-line");
+        line.append(richText(m.text || ""));
+        if (m.style) applyStyleTo(line, m.style);
+        box.append(line);
+      }
     });
     if (lastIncoming) {
       box.append(el("div", "cw-last", "Son mesaj " + lastIncoming.toLocaleDateString("tr-TR") + " tarihinde saat " +
@@ -1089,6 +1171,7 @@
     if (!viaPop && history.state && history.state.chat) { history.back(); return; }
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     stopTyping();
+    cleanupAudio();
     chatWith = null; chatFriend = null; messages = [];
     $("chatScreen").classList.add("hidden");
     $("emoPanel").classList.add("hidden");
@@ -1132,7 +1215,7 @@
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 200]); } catch (e) {}
     playNudge();
   }
-  $("nudgeBtn").onclick = async () => {
+  const doNudge = async () => {
     if (!chatWith) return;
     if (chatFriend && chatFriend.p && chatFriend.p.status === "busy") { showBanner(chatWith.name + " meşgul, titreşim gönderilemez."); return; }
     if (Date.now() - lastNudge < 10000) { showBanner("Çok sık titreşim gönderemezsin. Biraz bekle."); return; }
@@ -1145,6 +1228,8 @@
       });
     } catch (e) { showBanner("Titreşim gönderilemedi. " + errText(e)); }
   };
+  $("nudgeBtn").onclick = doNudge;
+  $("nudgeBtn2").onclick = doNudge;
 
   // ---- Yeni mesaj izleyicileri (sohbet açık olmasa da ses + rozet) ----
   function syncWatchers() {
@@ -1313,6 +1398,190 @@
     if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("chatForm").requestSubmit(); }
   });
 
+  // ---- Yazı stili (karşı taraf da bu stille görür) ----
+  const FONT_FAMILIES = {
+    segoe: ["Segoe UI", '"Segoe UI", Tahoma, Verdana, sans-serif'],
+    arial: ["Arial", "Arial, Helvetica, sans-serif"],
+    georgia: ["Georgia", 'Georgia, "Times New Roman", serif'],
+    mono: ["Courier New", '"Courier New", Courier, monospace'],
+    comic: ["Comic Sans", '"Comic Sans MS", "Comic Neue", cursive']
+  };
+  const FONT_SIZES = { s: ["Küçük", "12.5px"], m: ["Normal", "14.5px"], l: ["Büyük", "18px"] };
+  const FONT_COLORS = ["#111111", "#c0392b", "#d35400", "#b8860b", "#1e8449", "#1f6fb5", "#6c3483", "#e84393"];
+  const DEFAULT_STYLE = { f: "segoe", s: "m", c: "#111111", b: false, i: false };
+  function validStyle(st) {
+    if (!st || typeof st !== "object") return null;
+    return {
+      f: FONT_FAMILIES[st.f] ? st.f : "segoe",
+      s: FONT_SIZES[st.s] ? st.s : "m",
+      c: /^#[0-9a-fA-F]{6}$/.test(st.c || "") ? st.c : "#111111",
+      b: st.b === true,
+      i: st.i === true
+    };
+  }
+  function applyStyleTo(node, raw) {
+    const st = validStyle(raw) || DEFAULT_STYLE;
+    node.style.fontFamily = FONT_FAMILIES[st.f][1];
+    node.style.fontSize = FONT_SIZES[st.s][1];
+    node.style.color = st.c;
+    node.style.fontWeight = st.b ? "700" : "400";
+    node.style.fontStyle = st.i ? "italic" : "normal";
+  }
+  let myStyle = null;
+  try { const raw = localStorage.getItem("lm_style"); if (raw) myStyle = validStyle(JSON.parse(raw)); } catch (e) { myStyle = null; }
+  function refreshComposeStyle() {
+    const ta = $("chatInput");
+    if (myStyle) applyStyleTo(ta, myStyle);
+    else ["fontFamily", "fontSize", "color", "fontWeight", "fontStyle"].forEach((k) => { ta.style[k] = ""; });
+  }
+  refreshComposeStyle();
+
+  let draft = null;
+  Object.keys(FONT_FAMILIES).forEach((k) => $("fontFamily").append(new Option(FONT_FAMILIES[k][0], k)));
+  Object.keys(FONT_SIZES).forEach((k) => $("fontSize").append(new Option(FONT_SIZES[k][0], k)));
+  FONT_COLORS.forEach((c) => {
+    const b = el("button", "swatch");
+    b.type = "button"; b.dataset.c = c; b.style.background = c; b.setAttribute("aria-label", c);
+    b.onclick = () => { draft.c = c; paintFontDlg(); };
+    $("fontColors").append(b);
+  });
+  function paintFontDlg() {
+    $("fontFamily").value = draft.f;
+    $("fontSize").value = draft.s;
+    $("fontBold").classList.toggle("on", draft.b);
+    $("fontItalic").classList.toggle("on", draft.i);
+    Array.from($("fontColors").children).forEach((b) => b.classList.toggle("sel", b.dataset.c === draft.c));
+    applyStyleTo($("fontPreview"), draft);
+  }
+  $("fontFamily").onchange = () => { draft.f = $("fontFamily").value; paintFontDlg(); };
+  $("fontSize").onchange = () => { draft.s = $("fontSize").value; paintFontDlg(); };
+  $("fontBold").onclick = () => { draft.b = !draft.b; paintFontDlg(); };
+  $("fontItalic").onclick = () => { draft.i = !draft.i; paintFontDlg(); };
+  $("fontBtn").onclick = () => { draft = Object.assign({}, DEFAULT_STYLE, myStyle || {}); paintFontDlg(); $("fontDlg").showModal(); };
+  $("fontSave").onclick = () => {
+    myStyle = validStyle(draft);
+    try { localStorage.setItem("lm_style", JSON.stringify(myStyle)); } catch (e) {}
+    refreshComposeStyle();
+    $("fontDlg").close();
+  };
+  $("fontReset").onclick = () => {
+    myStyle = null;
+    try { localStorage.removeItem("lm_style"); } catch (e) {}
+    refreshComposeStyle();
+    $("fontDlg").close();
+  };
+  $("fontClose").onclick = () => $("fontDlg").close();
+  $("imgDlg").onclick = () => $("imgDlg").close();
+
+  // ---- Resim gönderme (galeri veya kamera) ----
+  async function fileToJpegDataUrl(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("Bu resim biçimi desteklenmiyor.")); img.src = url; });
+      const tries = [[1000, 0.8], [800, 0.7], [640, 0.6], [480, 0.5], [360, 0.5]];
+      for (const [side, q] of tries) {
+        const k = Math.min(1, side / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k));
+        c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const data = c.toDataURL("image/jpeg", q);
+        if (data.length < 380000) return data;
+      }
+      throw new Error("Resim çok büyük.");
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function sendImage(file) {
+    if (!chatWith) return;
+    const pairId = chatWith.pairId;
+    try {
+      showBanner("Resim hazırlanıyor...");
+      const data = await fileToJpegDataUrl(file);
+      forceScroll = true;
+      await addDoc(collection(db, "chats", pairId, "messages"), { from: me.uid, type: "image", text: "", img: data, createdAt: serverTimestamp() });
+    } catch (e) { showBanner("Resim gönderilemedi. " + (e.code ? errText(e) : e.message)); }
+  }
+  $("imgBtn").onclick = () => $("imgInput").click();
+  $("camBtn").onclick = () => $("camInput").click();
+  ["imgInput", "camInput"].forEach((id) => {
+    $(id).onchange = () => { const f = $(id).files[0]; $(id).value = ""; if (f) sendImage(f); };
+  });
+
+  // ---- Müzik / ses dosyası (parçalara bölünerek Firestore'da saklanır) ----
+  const AUDIO_MAX = 5 * 1024 * 1024;
+  const CHUNK = 700000;
+  const AUDIO_MIMES = ["audio/mpeg", "audio/mp4", "audio/aac", "audio/wav", "audio/ogg", "audio/webm", "audio/x-m4a"];
+  const audioCards = {};
+  const audioUrls = {};
+  function safeMime(x) { return AUDIO_MIMES.includes(x) ? x : "audio/mpeg"; }
+  function fmtSize(n) { n = Number(n) || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function cleanupAudio() {
+    Object.values(audioCards).forEach((c) => { const a = c.querySelector("audio"); if (a) a.pause(); });
+    Object.values(audioUrls).forEach((u) => URL.revokeObjectURL(u));
+    Object.keys(audioCards).forEach((k) => delete audioCards[k]);
+    Object.keys(audioUrls).forEach((k) => delete audioUrls[k]);
+  }
+  async function sendAudio(file) {
+    if (!chatWith) return;
+    if (file.size > AUDIO_MAX) { showBanner("Dosya en fazla 5 MB olabilir."); return; }
+    const pairId = chatWith.pairId;
+    try {
+      showBanner("Dosya hazırlanıyor...", true);
+      const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Dosya okunamadı.")); r.readAsDataURL(file); });
+      const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      const n = Math.ceil(b64.length / CHUNK);
+      const fileId = me.uid.slice(0, 6) + Date.now().toString(36);
+      for (let i = 0; i < n; i++) {
+        showBanner("Gönderiliyor... " + (i + 1) + "/" + n, true);
+        await setDoc(doc(db, "chats", pairId, "files", fileId + "_" + i), { from: me.uid, fileId, idx: i, data: b64.slice(i * CHUNK, (i + 1) * CHUNK) });
+      }
+      const mime = /\.mp3$/i.test(file.name) ? "audio/mpeg" : safeMime(file.type);
+      forceScroll = true;
+      await addDoc(collection(db, "chats", pairId, "messages"), {
+        from: me.uid, type: "audio", text: "", name: file.name.slice(0, 80), fileId, chunks: n, size: file.size, mime, createdAt: serverTimestamp()
+      });
+      showBanner("Dosya gönderildi.");
+    } catch (e) { showBanner("Dosya gönderilemedi. " + (e.code ? errText(e) : e.message)); }
+  }
+  $("audioBtn").onclick = () => $("audioInput").click();
+  $("audioInput").onchange = () => { const f = $("audioInput").files[0]; $("audioInput").value = ""; if (f) sendAudio(f); };
+
+  async function getAudioUrl(m) {
+    if (audioUrls[m.id]) return audioUrls[m.id];
+    if (typeof m.fileId !== "string" || !/^[A-Za-z0-9]+$/.test(m.fileId) || !Number.isInteger(m.chunks) || m.chunks < 1 || m.chunks > 20) throw new Error("Geçersiz dosya.");
+    const parts = await Promise.all(Array.from({ length: m.chunks }, (_, i) => getDoc(doc(db, "chats", chatWith.pairId, "files", m.fileId + "_" + i))));
+    let b64 = "";
+    parts.forEach((p) => { if (!p.exists()) throw new Error("Dosya parçası eksik."); b64 += p.data().data; });
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    audioUrls[m.id] = URL.createObjectURL(new Blob([bytes], { type: safeMime(m.mime) }));
+    return audioUrls[m.id];
+  }
+  function audioCard(m) {
+    if (audioCards[m.id]) return audioCards[m.id];
+    const card = el("div", "cw-audio");
+    const btn = el("button", "mini", "Dinle");
+    const holder = el("div", "cw-aplay");
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = "Yükleniyor...";
+      try {
+        const url = await getAudioUrl(m);
+        const a = document.createElement("audio");
+        a.controls = true; a.src = url;
+        const dl = el("a", "cw-dl", "İndir");
+        dl.href = url; dl.download = String(m.name || "ses").replace(/[^\w.\- ]+/g, "_");
+        holder.replaceChildren(a, dl);
+        btn.remove();
+        a.play().catch(() => {});
+      } catch (e) { btn.disabled = false; btn.textContent = "Tekrar dene"; showBanner("Dosya yüklenemedi. " + (e.code ? errText(e) : e.message)); }
+    };
+    card.append(el("div", null, "\u266B " + String(m.name || "ses dosyası") + " (" + fmtSize(m.size) + ")"), btn, holder);
+    audioCards[m.id] = card;
+    return card;
+  }
+
   // Mesaj gönder
   $("chatForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -1325,9 +1594,8 @@
     clearTimeout(typingIdleTimer); lastTypingSent = 0; sendTyping(false);
     input.focus();
     try {
-      await addDoc(collection(db, "chats", chatWith.pairId, "messages"), {
-        from: me.uid, type: "text", text, createdAt: serverTimestamp()
-      });
+      await addDoc(collection(db, "chats", chatWith.pairId, "messages"),
+        Object.assign({ from: me.uid, type: "text", text, createdAt: serverTimestamp() }, myStyle ? { style: myStyle } : {}));
     } catch (e) {
       if (!input.value) input.value = text;
       showBanner("Mesaj gönderilemedi. " + errText(e));
