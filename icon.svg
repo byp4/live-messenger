@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf5fd"/><stop offset="1" stop-color="#b9dbf3"/></linearGradient>
+<linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f08a"/><stop offset=".55" stop-color="#4fb82a"/><stop offset="1" stop-color="#2c8a1c"/></linearGradient>
+<linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset=".55" stop-color="#4aa8e0"/><stop offset="1" stop-color="#1f77b8"/></linearGradient></defs>
+<rect width="100" height="100" rx="20" fill="url(#bg)"/><g transform="translate(10 8) scale(.8)">
+<path d="M4 80C3 62 10 52 24 48c5-1.5 14-1.5 19 0 10 3 16 9 17 18l-2 14z" fill="url(#lgG)" stroke="#2c8a1c" stroke-width="1.5"/>
+<circle cx="31" cy="30" r="16" fill="url(#lgG)" stroke="#2c8a1c" stroke-width="1.5"/><ellipse cx="29" cy="23" rx="9" ry="5" fill="#fff" opacity=".5"/>
+<path d="M34 94C32 72 42 60 62 56c7-1.5 16-1.5 22 1 12 4 14 20 13 37z" fill="url(#lgB)" stroke="#1f77b8" stroke-width="1.5"/>
+<circle cx="64" cy="38" r="19" fill="url(#lgB)" stroke="#1f77b8" stroke-width="1.5"/><ellipse cx="61" cy="30" rx="11" ry="6" fill="#fff" opacity=".55"/></g></svg>

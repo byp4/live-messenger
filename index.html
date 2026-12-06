@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2d6cb5">
 <title>Live Messenger</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
@@ -382,9 +382,71 @@
   .avd-cell.sel { border-color: #2d7bd0; background: #d8eafa; }
   .avd-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 14px 14px; }
 
+
+/* ---------- v10: Windows Live Messenger 2011 ana pencere + oturum açtı kutusu ---------- */
+#mainScreen{max-width:420px;height:100dvh;min-height:0;padding:0;background:linear-gradient(135deg,#b3503a 0%,#7b2a22 55%,#5a1a16 100%);box-shadow:0 0 24px rgba(0,0,0,.4)}
+.aero{display:flex;flex-direction:column;height:100%;padding:0 7px 7px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 40%),linear-gradient(180deg,#c98d80,#9a554a)}
+.a-title{display:flex;align-items:center;gap:6px;padding:5px 0 5px 3px;font-size:13px;color:#1b1b1b;text-shadow:0 0 8px #fff,0 0 3px #fff}
+.a-title .logo{width:18px;height:18px;flex:none}.a-title .t{flex:1}
+.a-btns{display:flex;margin-top:-5px}
+.ab{width:28px;height:19px;border:1px solid #5b3a36;border-top:0;background:linear-gradient(180deg,#f2dcd7,#c8978f 48%,#b3766c 52%,#cf9e95);color:#222;font-size:11px;line-height:1;padding:0;cursor:pointer}
+.ab:first-child{border-radius:0 0 0 5px}.ab.x{width:44px;border-radius:0 0 5px 0;color:#fff;background:linear-gradient(180deg,#eeb0a6,#d4523f 48%,#b92612 52%,#da6250)}
+.a-client{flex:1;min-height:0;display:flex;flex-direction:column;background:#fffaf4;border:1px solid #6a3630;overflow:hidden}
+.hd{position:relative;display:flex;gap:10px;padding:12px 10px 10px;background:linear-gradient(180deg,#fbbb48 0%,#fcd88c 55%,#fdf0d2 100%);overflow:hidden}
+.hd .tree{position:absolute;right:0;top:0;width:210px;height:125px;pointer-events:none}
+.hd>*{position:relative}.hd .tree{position:absolute}
+.hd .avatar{--sz:62px}
+.hd-info{flex:1;min-width:0;display:grid;gap:2px;align-content:start}
+.hd-l1{display:flex;align-items:baseline;gap:7px;min-width:0}
+.hd-name{font-size:19px;color:#1b1b1b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd-st{font:inherit;font-size:13px;color:#3a2f22;background:none;border:0;padding:0;white-space:nowrap;cursor:pointer}
+.hd-pmrow{display:flex;align-items:center;gap:4px}
+.hd-pm{flex:1;min-width:0;font:inherit;font-size:13px;color:#3a2f22;background:transparent;border:1px solid transparent;border-radius:2px;padding:1px 3px;margin-left:-3px}
+.hd-pm:focus{background:#fff;border-color:#c99a4a;outline:none}.hd-ar{font-size:11px;color:#6a5a40}
+.hd-now{font:inherit;font-size:13px;color:#3a2f22;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plus{position:absolute!important;right:8px;bottom:8px;display:flex;align-items:center;gap:6px}
+.plus b{font-size:17px;color:#2a3d5c;font-style:italic}.plus i{color:#e0431f}
+.sb{display:flex;align-items:center;gap:4px;padding:8px 8px 7px;background:#fdf7ef;border-bottom:1px solid #eadfce}
+.sb-box{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:0 9px;height:30px;border:1px solid #d6cbbb;border-radius:15px;background:#fff}
+.sb-box input{flex:1;min-width:0;border:0;padding:0;background:none;font-size:14px;outline:none;width:auto}
+.sb .wl-ib{display:flex;align-items:center;gap:1px}.sb small{font-size:9px;color:#666}
+.a-client .wl-list{flex:1;background:#fffaf4;padding:4px 0}
+.wl-sec{margin-bottom:2px}
+.a-client .wl-group{padding:7px 10px 4px;font-size:15px;color:#1e395b}.a-client .wl-group .tri{font-size:11px;color:#6f8399}
+.a-client .wl-group .star{color:#f0a02a;font-size:17px;line-height:1}.a-client .wl-group .c{color:#8a97a5;font-size:13px}
+.fav-row{display:flex;align-items:center;gap:8px;margin:0 6px;padding:5px 8px;cursor:pointer;border-radius:3px;border:1px solid transparent}
+.fav-row:active{background:#fbe9c9;border-color:#efc785}
+.fav-row .avatar{--sz:36px;flex:none}.fav-row .ft{min-width:0;display:grid}
+.fav-row .fn{font-size:14px;color:#1b1b1b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav-row .fm{font-size:13px;color:#777;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-client .wl-row{padding-left:14px;min-height:26px;padding-top:3px;padding-bottom:3px}
+.a-client .wl-row .pi{width:12px;height:12px}.a-client .wl-rt{font-size:13px}
+.wn{padding:8px 12px;border-top:1px solid #eadfce;background:#fffaf4}.wn-h{display:flex;align-items:center;gap:6px;font-size:14px;color:#1e395b}
+.wn-b{width:16px;height:16px;border-radius:50%;border:1px solid #b8c4d0;display:grid;place-items:center;font-size:7px;color:#5a7ea3;background:#fff}
+.wn-t{font-size:12.5px;color:#222;margin-top:3px}
+.adv{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 10px;width:236px;height:60px;color:#fff;font-size:15px;background:linear-gradient(90deg,#4a86b8,#1d3f78 45%,#102a5c);border:1px solid #0b1d44}
+.adv .adlg{width:46px;height:46px}
+/* oturum açtı kutuları */
+#toasts{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none}
+.toast{pointer-events:auto;width:min(270px,calc(100vw - 16px));border:1px solid #6c8fb4;border-radius:4px;background:linear-gradient(180deg,#f4faff 0%,#dbeefb 100%);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.8);animation:tin .35s ease-out;cursor:pointer}
+.toast.out{opacity:0;transform:translateY(10px);transition:.3s}
+@keyframes tin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.t-h{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:13px;color:#222}.t-h .logo{width:18px;height:18px}.t-h .t{flex:1}
+.t-x{background:none;border:0;font-size:16px;color:#555;cursor:pointer;padding:0 2px}
+.t-b{display:flex;align-items:center;gap:12px;padding:6px 12px 4px}.t-b .avatar{--sz:56px;flex:none}
+.t-b p{margin:0;font-size:13.5px;color:#111;text-align:center;flex:1;line-height:1.35;overflow-wrap:anywhere}
+.t-o{text-align:right;padding:0 10px 6px;font-size:13px;color:#0b63c4}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f08a"/><stop offset=".55" stop-color="#4fb82a"/><stop offset="1" stop-color="#2c8a1c"/></linearGradient>
+<linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset=".55" stop-color="#4aa8e0"/><stop offset="1" stop-color="#1f77b8"/></linearGradient>
+<symbol id="lg" viewBox="0 0 100 100">
+<path d="M4 80C3 62 10 52 24 48c5-1.500 14-1.500 19 0 10 3 16 9 17 18l-2 14z" fill="url(#lgG)" stroke="#2c8a1c" stroke-width="1.500"/>
+<circle cx="31" cy="30" r="16" fill="url(#lgG)" stroke="#2c8a1c" stroke-width="1.500"/><ellipse cx="29" cy="23" rx="9" ry="5" fill="#fff" opacity=".5"/>
+<path d="M34 94C32 72 42 60 62 56c7-1.500 16-1.500 22 1 12 4 14 20 13 37z" fill="url(#lgB)" stroke="#1f77b8" stroke-width="1.500"/>
+<circle cx="64" cy="38" r="19" fill="url(#lgB)" stroke="#1f77b8" stroke-width="1.500"/><ellipse cx="61" cy="30" rx="11" ry="6" fill="#fff" opacity=".55"/>
+</symbol></defs></svg>
 
 <!-- Giriş / Kayıt (Windows Live Messenger oturum açma penceresi tarzı) -->
 <main id="authScreen">
@@ -431,59 +493,42 @@
 </main>
 
 <!-- Ana ekran (Windows Live Messenger tarzı) -->
+<div id="toasts" aria-live="polite"></div>
 <main id="mainScreen" class="hidden">
-  <div class="wl-title">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="gb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4f6"/><stop offset="1" stop-color="#2f78c4"/></linearGradient>
-        <linearGradient id="gg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e892"/><stop offset="1" stop-color="#3fae49"/></linearGradient>
-      </defs>
-      <path d="M6 10h34a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H20l-9 8v-8H6a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="url(#gb2)"/>
-      <path d="M26 24h32a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v7l-8-7H26a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="url(#gg2)"/>
-    </svg>
-    <span class="t" id="wlTitle">Live Messenger</span>
-    <button class="wl-btn" id="logoutBtn" type="button" aria-label="Çıkış yap" title="Çıkış yap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg></button>
-  </div>
-
-  <header class="wl-me">
-    <button class="avatar-btn" id="meAvatarBtn" type="button" aria-label="Profil resmini değiştir"><div class="avatar" id="meAvatar"></div></button>
-    <div class="wl-info">
-      <div class="wl-l1"><span class="wl-name" id="meName"></span><button class="wl-status" id="statusBtn" type="button">(<span id="meStatusText">Çevrimiçi</span>) &#9662;</button></div>
-      <input class="wl-pm" id="mePm" type="text" maxlength="80" placeholder="&lt;Kişisel mesajını yaz&gt;">
-      <div class="wl-icons">
-        <button class="wl-ib" id="photoBtn" type="button" aria-label="Profil resmini değiştir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#4a6f8f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-        <button class="wl-ib wl-now" id="nowBtn" type="button"><span id="nowText">&#9835; Ne dinliyorsun?</span></button>
+  <div class="aero">
+    <div class="a-title"><svg class="logo" aria-hidden="true"><use href="#lg"/></svg><span class="t" id="wlTitle">Live Messenger</span>
+      <span class="a-btns"><button class="ab" type="button" aria-label="Küçült">&#8211;</button><button class="ab" type="button" aria-label="Büyüt">&#9633;</button><button class="ab x" id="logoutBtn" type="button" aria-label="Çıkış yap" title="Çıkış yap">&#10005;</button></span></div>
+    <div class="a-client">
+      <header class="hd">
+        <svg class="tree" viewBox="0 0 200 120" aria-hidden="true"><g fill="#f3a21f" opacity=".5"><ellipse cx="120" cy="38" rx="52" ry="26"/><ellipse cx="90" cy="52" rx="34" ry="20"/><ellipse cx="152" cy="54" rx="30" ry="18"/></g><path d="M120 120V70M120 84l-22-18M120 78l24-20M120 66l-6-18" stroke="#b9722a" stroke-width="5" stroke-linecap="round" opacity=".55" fill="none"/></svg>
+        <button class="avatar-btn" id="meAvatarBtn" type="button" aria-label="Profil resmini değiştir"><div class="avatar" id="meAvatar"></div></button>
+        <div class="hd-info">
+          <div class="hd-l1"><span class="hd-name" id="meName"></span><button class="hd-st" id="statusBtn" type="button">(<span id="meStatusText">Çevrimiçi</span>) &#9662;</button></div>
+          <div class="hd-pmrow"><input class="hd-pm" id="mePm" type="text" maxlength="80" placeholder="&lt;Kişisel mesajını yaz&gt;"><span class="hd-ar">&#9662;</span></div>
+          <button class="hd-now" id="nowBtn" type="button"><span class="note">&#9835;</span> <span id="nowText">Ne dinliyorsun?</span></button>
+        </div>
+        <div class="plus"><b>Plus<i>!</i></b><button class="wl-ib" id="photoBtn" type="button" aria-label="Profil resmini değiştir"><svg viewBox="0 0 28 24" width="30" height="26"><rect x="2" y="3" width="22" height="16" rx="2" fill="#dff1fb" stroke="#3b86c2"/><rect x="5" y="6" width="9" height="7" fill="#7fc3e8"/><path d="M5 17l4-3 3 2 4-4 4 5z" fill="#4aa04a"/></svg></button></div>
+        <select id="meStatus" class="hidden" aria-hidden="true"><option value="online">Çevrimiçi</option><option value="busy">Meşgul</option><option value="away">Uzakta</option><option value="offline">Görünmez</option></select>
+      </header>
+      <p class="banner hidden" id="banner" role="alert"></p>
+      <div class="sb">
+        <div class="sb-box"><input id="searchInput" type="search" placeholder="Kişi ara..." autocomplete="off"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#8b8f94" stroke-width="2"><circle cx="8" cy="8" r="5.500"/><path d="M12 12l5 5"/></svg></div>
+        <button class="wl-ib" id="addBtn" type="button" aria-label="Arkadaş ekle"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="8" r="3.600" fill="#7fc3e8" stroke="#2c78a8"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6z" fill="#7fc3e8" stroke="#2c78a8"/><path d="M19 4v8M15 8h8" stroke="#3fae49" stroke-width="3"/></svg><small>&#9662;</small></button>
+        <button class="wl-ib" type="button" aria-label="Uygulamalar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2l9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="#f0a02a" stroke="#2c5fa0"/><path d="M12 2l9 4v6c0 5-4 8-9 10z" fill="#2d7bd0" opacity=".8"/></svg></button>
+        <button class="wl-ib" type="button" aria-label="Görünüm"><svg viewBox="0 0 24 24" width="22" height="22" fill="#5a7ea3"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></button>
+        <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="15" height="18" fill="#fff" stroke="#5a7ea3"/><path d="M7 8h9M7 12h9M7 16h6" stroke="#5a7ea3" stroke-width="1.500"/></svg><small>&#9662;</small></button>
       </div>
+      <section class="wl-list" id="contacts"></section>
+      <div class="wn"><div class="wn-h"><b>Yenilikler</b><span class="wn-b">&#9664;</span><span class="wn-b">&#9654;</span></div><div class="wn-t"><span id="wnApp">Live Messenger</span> artık herkes için hazır, hemen kullanmaya başla!</div></div>
+      <div class="adv"><svg class="adlg" aria-hidden="true"><use href="#lg"/></svg><span id="advName">Live Messenger</span></div>
     </div>
-    <select id="meStatus" class="hidden" aria-hidden="true">
-      <option value="online">Çevrimiçi</option>
-      <option value="busy">Meşgul</option>
-      <option value="away">Uzakta</option>
-      <option value="offline">Görünmez</option>
-    </select>
-  </header>
-  <p class="banner hidden" id="banner" role="alert"></p>
-
-  <div class="wl-search">
-    <input id="searchInput" type="search" placeholder="Kişi ara" autocomplete="off">
-    <button class="wl-ib" id="addBtn" type="button" aria-label="Arkadaş ekle" title="Arkadaş ekle"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="8" r="3.6" fill="#7fc3e8" stroke="#2c78a8" stroke-width="1"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6z" fill="#7fc3e8" stroke="#2c78a8" stroke-width="1"/><circle cx="18" cy="16.5" r="5" fill="#3fae49" stroke="#fff" stroke-width="1"/><path d="M18 14v5M15.5 16.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala" title="Sırala"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#3fae49" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V6M8 6l-3.5 4M8 6l3.5 4"/><path d="M16 4v14M16 18l-3.5-4M16 18l3.5-4"/></svg></button>
   </div>
-
-  <section class="wl-list" id="contacts"></section>
 </main>
 
 <!-- Sohbet ekranı (Windows Live Messenger sohbet penceresi tarzı) -->
 <main id="chatScreen" class="hidden">
   <div class="cw-title">
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="gb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4f6"/><stop offset="1" stop-color="#2f78c4"/></linearGradient>
-        <linearGradient id="gg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5e892"/><stop offset="1" stop-color="#3fae49"/></linearGradient>
-      </defs>
-      <path d="M6 10h34a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H20l-9 8v-8H6a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="url(#gb3)"/>
-      <path d="M26 24h32a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5h-3v7l-8-7H26a5 5 0 0 1-5-5V29a5 5 0 0 1 5-5z" fill="url(#gg3)"/>
-    </svg>
+    <svg class="logo" aria-hidden="true"><use href="#lg"/></svg>
     <span class="t" id="cwTitle"></span>
     <button class="cw-close" id="chatBack" type="button" aria-label="Sohbeti kapat" title="Sohbeti kapat">&#10005;</button>
   </div>
@@ -661,7 +706,7 @@
   const APP_NAME = "Live Messenger";
   document.title = APP_NAME;
   { const w = APP_NAME.split(" "); document.getElementById("appName").textContent = w.slice(0, -1).join(" ") || APP_NAME; document.getElementById("appNameB").textContent = w.length > 1 ? w[w.length - 1] : ""; }
-  document.getElementById("wlTitle").textContent = APP_NAME;
+  document.getElementById("wlTitle").textContent = APP_NAME; ["wnApp","advName"].forEach((i) => document.getElementById(i).textContent = APP_NAME);
 
   const firebaseConfig = {
     apiKey: "AIzaSyCh52v1OtxQMIqp8XOeYTV5KEqtZQQLcQU",
@@ -1179,7 +1224,7 @@
     Object.values(profileUnsubs).forEach((u) => u()); profileUnsubs = {};
     friendships = []; blocks = []; profiles = {};
     Object.values(watchers).forEach((u) => u()); watchers = {}; unread = {}; myPhoto = ""; myNow = "";
-    Object.values(presenceUnsubs).forEach((u) => u()); presenceUnsubs = {}; presence = {};
+    Object.values(presenceUnsubs).forEach((u) => u()); presenceUnsubs = {}; presence = {}; for (const k in seenPresence) delete seenPresence[k];
     stopPresence();
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     stopTyping();
@@ -1232,7 +1277,10 @@
       if (!presenceUnsubs[id]) {
         presenceUnsubs[id] = onValue(ref(rtdb, "presence/" + id), (snap) => {
           const v = snap.val();
-          presence[id] = !!(v && v.online);
+          const was = presence[id], now = !!(v && v.online);
+          presence[id] = now;
+          if (now && was === false && seenPresence[id]) signInToast(id);
+          seenPresence[id] = true;
           render();
         }, () => {});
       }
@@ -1242,6 +1290,25 @@
     }
   }
 
+  const seenPresence = {};
+  function signInToast(id) {
+    const p = profiles[id] || {};
+    const f = friendships.find((q) => q.status === "accepted" && otherUid(q) === id);
+    const name = p.displayName || (f && f.names && f.names[id]) || "?";
+    if (p.status === "offline") return;
+    const box = $("toasts"); box.querySelectorAll('[data-u="' + id + '"]').forEach((n) => n.remove());
+    const t = el("div", "toast"); t.dataset.u = id;
+    const h = el("div", "t-h"); h.insertAdjacentHTML("beforeend", '<svg class="logo" aria-hidden="true"><use href="#lg"/></svg>'); h.append(el("span", "t", APP_NAME));
+    const x = el("button", "t-x", "\u00D7"); x.type = "button"; x.setAttribute("aria-label", "Kapat"); h.append(x);
+    const b = el("div", "t-b"); const pp = el("p"); pp.append(el("b", null, name), document.createElement("br"), "şimdi oturum açtı.");
+    b.append(avatarEl(name, p.photo, p.status || "online"), pp);
+    t.append(h, b, el("div", "t-o", "Seçenekler"));
+    const close = () => { t.classList.add("out"); setTimeout(() => t.remove(), 300); };
+    x.onclick = (e) => { e.stopPropagation(); close(); };
+    t.onclick = () => { close(); const fx = { f, id, p, name, st: p.status || "online" }; if (f) openChat(fx); };
+    box.append(t); setTimeout(close, 8000);
+    if ($("meStatus").value !== "busy") playMessage();
+  }
   // ---- Liste çizimi (Windows Live Messenger tarzı) ----
   const collapsed = {};
   let searchQuery = "";
@@ -1280,6 +1347,7 @@
     return row;
   }
 
+  function getFavs() { try { return JSON.parse(localStorage.getItem("favs") || "[]"); } catch (e) { return []; } }
   function render() {
     if (!me) return;
     const box = $("contacts");
@@ -1318,7 +1386,26 @@
       box.append(group("incoming", "Gelen istekler", String(incoming.length), rows));
     }
 
-    // Arkadaşlar
+    // Favoriler / Gruplar / Diğer kişiler
+    const favs = getFavs();
+    const press = (row, x) => {
+      let tm; const toggle = () => { const f = getFavs(); const i = f.indexOf(x.id); if (i < 0) f.push(x.id); else f.splice(i, 1); localStorage.setItem("favs", JSON.stringify(f)); showBanner(i < 0 ? x.name + " favorilere eklendi." : x.name + " favorilerden çıkarıldı."); render(); };
+      row.addEventListener("touchstart", () => { tm = setTimeout(() => { tm = null; row.dataset.lp = "1"; toggle(); }, 600); }, { passive: true });
+      ["touchend", "touchmove", "touchcancel"].forEach((e) => row.addEventListener(e, () => clearTimeout(tm), { passive: true }));
+      row.addEventListener("contextmenu", (e) => { e.preventDefault(); toggle(); });
+      row.onclick = () => { if (row.dataset.lp) { delete row.dataset.lp; return; } openChat(x); };
+    };
+    const favList = shown.filter((x) => favs.includes(x.id));
+    const favRows = favList.map((x) => {
+      const row = el("div", "fav-row");
+      const av = avatarEl(x.name, x.p.photo, x.st);
+      const t = el("div", "ft"); t.append(el("span", "fn", x.name));
+      const sub = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage;
+      if (sub) t.append(el("span", "fm", sub));
+      row.append(av, t);
+      if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
+      press(row, x); return row;
+    });
     const frows = shown.map((x) => {
       const row = el("div", "wl-row" + (x.st === "offline" ? " off" : ""));
       const t = el("div", "wl-rt");
@@ -1327,12 +1414,16 @@
       if (sub) t.append(el("span", "wl-rs", " - " + sub));
       row.append(personIcon(x.st), t);
       if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
-      row.onclick = () => openChat(x);
-      return row;
+      press(row, x); return row;
     });
     if (!friends.length) frows.push(el("div", "wl-empty", "Henüz arkadaşın yok. Yukarıdaki arkadaş ekle simgesiyle e-posta adresinden birini ekleyebilirsin."));
     else if (!shown.length) frows.push(el("div", "wl-empty", "Sonuç bulunamadı."));
-    box.append(group("friends", "Arkadaşlar", onlineCount + "/" + friends.length, frows));
+    const favOn = favList.filter((x) => x.st !== "offline").length;
+    const gF = group("favs", "Favoriler", favOn + "/" + favList.length, favRows); gF.firstChild.prepend(el("span", "star", "\u2605"));
+    box.append(gF);
+    collapsed.groups = collapsed.groups === undefined ? true : collapsed.groups;
+    box.append(group("groups", "Gruplar", "0/0", []));
+    box.append(group("friends", "Diğer Kişiler", onlineCount + "/" + friends.length, frows));
 
     // Gönderdiğim istekler
     if (outgoing.length) {
