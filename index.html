@@ -583,13 +583,13 @@
   <div class="cw-body" id="chatBody">
     <aside class="cw-pics" id="sidePics">
       <div class="cw-pic">
-        <div class="cw-rbtns"><button class="cw-round" id="picCollapseTop" type="button" aria-label="Resimleri gizle">&#9662;</button><button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 24 24" width="13" height="13" fill="#34597e"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg></button></div>
+        <div class="cw-rbtns"><button class="cw-round" id="picCollapseTop" type="button" aria-label="Resimleri gizle">&#9662;</button></div>
         <div class="avatar" id="sideFriend"></div>
       </div>
       <div class="cw-pic">
         <div class="cw-rbtns">
           <button class="cw-round" id="picCollapseBottom" type="button" aria-label="Resimleri gizle">&#9662;</button>
-          <button class="cw-round" id="chatPhotoBtn" type="button" aria-label="Profil resmini değiştir"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#34597e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 24 24" width="13" height="13" fill="#34597e"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
         </div>
         <div class="avatar" id="sideMe"></div>
       </div>
@@ -1349,7 +1349,7 @@
     x.onclick = (e) => { e.stopPropagation(); close(); };
     t.onclick = () => { close(); const fx = { f, id, p, name, st: p.status || "online" }; if (f) openChat(fx); };
     box.append(t); setTimeout(close, 8000);
-    if ($("meStatus").value !== "busy") playMessage();
+    if ($("meStatus").value !== "busy") { if (!playSprite("signin")) playMessage(); }
   }
   // ---- Liste çizimi (Windows Live Messenger tarzı) ----
   const collapsed = {};
@@ -1668,8 +1668,22 @@
     o.connect(g); g.connect(a.destination);
     o.start(t0); o.stop(t0 + dur + 0.03);
   }
-  function playMessage() { tone(880, 0, 0.12, "sine", 0.2); tone(1318, 0.11, 0.2, "sine", 0.2); }
-  function playNudge() { for (let i = 0; i < 7; i++) tone(i % 2 ? 150 : 110, i * 0.07, 0.09, "square", 0.12); }
+  // ---- Ses efektleri: sounds.mp3 içinden parça parça (yoksa yerleşik sesler çalar) ----
+  const SPRITE = { signin: [13, 14], nudge: [10, 13], call: [15, 18], msg: [21, 23] };
+  let sndBuf = null;
+  async function loadSnd() {
+    try { const r = await fetch("sounds.mp3"); if (!r.ok) return; const a = audio(); if (!a) return; sndBuf = await a.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+  }
+  setTimeout(loadSnd, 500);
+  function playSprite(name, loop) {
+    const a = audio(); if (!a || !sndBuf) return null;
+    const [st, en] = SPRITE[name]; const src = a.createBufferSource(); src.buffer = sndBuf; src.connect(a.destination);
+    if (loop) { src.loop = true; src.loopStart = st; src.loopEnd = en; src.start(0, st); } else src.start(0, st, en - st);
+    return src;
+  }
+  function oldRing() { for (let i = 0; i < 20; i++) tone(i % 2 ? 1250 : 1000, i * 0.04, 0.04, "square", 0.12); for (let i = 0; i < 20; i++) tone(i % 2 ? 1250 : 1000, 1 + i * 0.04, 0.04, "square", 0.12); }
+  function playMessage() { if (playSprite("msg")) return; tone(880, 0, 0.12, "sine", 0.2); tone(1318, 0.11, 0.2, "sine", 0.2); }
+  function playNudge() { if (playSprite("nudge")) return; for (let i = 0; i < 7; i++) tone(i % 2 ? 150 : 110, i * 0.07, 0.09, "square", 0.12); }
 
   // ---- Titreşim (nudge) ----
   function shakeScreen() {
@@ -1811,9 +1825,9 @@
   const CALL_RE = /^\[\[call:(video|yes|no|end)(?::([\w-]+))?\]\]$/;
   function callKind(m) { const x = m && m.type === "text" && CALL_RE.exec(m.text || ""); return x ? x[1] : null; }
   function callId(m) { const x = m && m.type === "text" && CALL_RE.exec(m.text || ""); return (x && x[2]) || ""; }
-  let lastCall = 0, ringTimer = null, vc = null;
+  let lastCall = 0, ringTimer = null, ringSrc = null, vc = null;
   function sendCallMsg(pairId, k, id) { return addDoc(collection(db, "chats", pairId, "messages"), { from: me.uid, type: "text", text: "[[call:" + k + (id ? ":" + id : "") + "]]", createdAt: serverTimestamp() }); }
-  function stopRing() { clearInterval(ringTimer); ringTimer = null; const b = $("callBox"); if (b) b.remove(); }
+  function stopRing() { clearInterval(ringTimer); ringTimer = null; if (ringSrc) { try { ringSrc.stop(); } catch (e) {} ringSrc = null; } const b = $("callBox"); if (b) b.remove(); }
   function loadPeer() {
     if (window.Peer) return Promise.resolve();
     return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"; sc.onload = res; sc.onerror = () => rej(new Error("Arama bileşeni yüklenemedi.")); document.head.append(sc); });
@@ -1885,23 +1899,26 @@
     ok.onclick = () => acceptCall(pairId, callerId, nm);
     no.onclick = async () => { stopRing(); try { await sendCallMsg(pairId, "no"); } catch (e) {} };
     bt.append(ok, no); box.append(t, bt); document.body.append(box);
-    const ring = () => { tone(880, 0, 0.15, "sine", 0.22); tone(660, 0.2, 0.15, "sine", 0.22); }; ring();
-    let n = 0; ringTimer = setInterval(() => { if (++n > 12) stopRing(); else ring(); }, 1500);
+    ringSrc = playSprite("call", true); if (!ringSrc) oldRing();
+    let n = 0; ringTimer = setInterval(() => { if (++n > 8) stopRing(); else if (!ringSrc) oldRing(); }, 3000);
   }
   $("callBtn").onclick = startCall;
 
-  // öpücük sesi (sentezlenmiş "şap")
-  function kissSmack(t, vol) {
-    const ac = audio(); if (!ac) return; const now = ac.currentTime + t;
-    const len = Math.floor(ac.sampleRate * 0.12), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-    const src = ac.createBufferSource(); src.buffer = buf;
-    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = 1.2;
-    const g = ac.createGain(); g.gain.value = vol; src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(now);
-    const o = ac.createOscillator(), og = ac.createGain(); o.type = "sine";
-    o.frequency.setValueAtTime(900, now); o.frequency.exponentialRampToValueAtTime(240, now + 0.09);
-    og.gain.setValueAtTime(vol * 1.2, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    o.connect(og); og.connect(ac.destination); o.start(now); o.stop(now + 0.12);
+  // öpücük sesi: dudak "pop" + "uaah" (sentezlenmiş)
+  function muah(t) {
+    const ac = audio(); if (!ac) return; const n = ac.currentTime + t;
+    const len = Math.floor(ac.sampleRate * 0.06), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const ns = ac.createBufferSource(); ns.buffer = buf; const nf = ac.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 1400; nf.Q.value = 0.8;
+    const ng = ac.createGain(); ng.gain.value = 0.35; ns.connect(nf); nf.connect(ng); ng.connect(ac.destination); ns.start(n);
+    const po = ac.createOscillator(), pg = ac.createGain(); po.frequency.setValueAtTime(700, n); po.frequency.exponentialRampToValueAtTime(180, n + 0.07);
+    pg.gain.setValueAtTime(0.4, n); pg.gain.exponentialRampToValueAtTime(0.001, n + 0.08); po.connect(pg); pg.connect(ac.destination); po.start(n); po.stop(n + 0.09);
+    const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(210, n + 0.05); o.frequency.linearRampToValueAtTime(150, n + 0.5);
+    const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(); f1.type = f2.type = "bandpass"; f1.Q.value = f2.Q.value = 6;
+    f1.frequency.setValueAtTime(320, n + 0.05); f1.frequency.linearRampToValueAtTime(800, n + 0.3);
+    f2.frequency.setValueAtTime(800, n + 0.05); f2.frequency.linearRampToValueAtTime(1250, n + 0.3);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, n + 0.05); g.gain.exponentialRampToValueAtTime(0.9, n + 0.12); g.gain.exponentialRampToValueAtTime(0.001, n + 0.55);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(ac.destination); o.start(n + 0.05); o.stop(n + 0.6);
   }
 
   // ---- Göz kırpmalar (hareketli animasyonlar) ----
@@ -1919,7 +1936,7 @@
     const L = el("div", "wl-layer"), S = el("div", "wl-stage");
     S.innerHTML = w.svg; L.append(S); document.body.append(L);
     setTimeout(() => L.remove(), 3700);
-    if (id === "kiss") { kissSmack(0.15, 0.4); kissSmack(0.9, 0.4); kissSmack(1.65, 0.8); kissSmack(1.9, 0.5); }
+    if (id === "kiss") muah(1.7);
     else if (id === "guitar") { tone(110, 1.3, 0.35, "sawtooth", 0.25); tone(70, 1.4, 0.4, "square", 0.2); }
     else if (id === "mock") { for (let i = 0; i < 6; i++) tone(i % 2 ? 520 : 390, i * 0.4, 0.2, "triangle", 0.15); }
     else { tone(300, 0.2, 0.5, "sine", 0.1); tone(180, 2.1, 0.25, "sine", 0.25); }
