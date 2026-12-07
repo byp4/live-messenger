@@ -476,6 +476,15 @@
 .vc-top{position:relative;z-index:1;display:grid;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;color:#fff;text-shadow:0 1px 3px #000;font-size:17px}.vc-top span{font-size:13px}
 .vc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
 .vc-end{color:#fff;border-color:#7a1409;background:linear-gradient(180deg,#ee8f80,#d4523f 48%,#b92612 52%,#da6250)}
+.wmp{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;width:min(100%,260px);min-width:210px}
+.wmp audio{display:none}
+.wmp-btn{width:34px;height:34px;border-radius:50%;border:1px solid #1f5b9e;display:grid;place-items:center;padding:0;cursor:pointer;background:linear-gradient(180deg,#7bb8ee 0%,#2d7bd0 50%,#1f68b8 52%,#3f8fdc 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.wmp-btn:active{filter:brightness(.92)}
+.wmp-bar{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:8px;margin:0;padding:0;border:1px solid #9db6cc;border-radius:5px;outline:none;background:linear-gradient(180deg,#5aa2e6,#2d7bd0) 0/var(--p) 100% no-repeat,#e3ecf4}
+.wmp-bar::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;border:1px solid #1f5b9e;background:radial-gradient(circle at 40% 35%,#fff,#bcd7f0)}
+.wmp-bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:1px solid #1f5b9e;background:#dbeaf8}
+.wmp-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#44566a;grid-column:2}
+.wmp.playing .wmp-t{color:#1f5b9e;font-weight:600}
 </style>
 </head>
 <body>
@@ -1583,6 +1592,7 @@
       if (m.type === "image") {
         if (validPhoto(m.img)) {
           const img = el("img", "cw-img");
+          { const stick = forceScroll || nearBottom; img.addEventListener("load", () => { if (stick) box.scrollTop = box.scrollHeight; }); }
           img.src = m.img; img.alt = "Resim";
           img.onclick = () => { $("imgBig").src = m.img; $("imgDlg").showModal(); };
           box.append(img);
@@ -2235,6 +2245,38 @@
     audioUrls[m.id] = URL.createObjectURL(new Blob([bytes], { type: safeMime(m.mime) }));
     return audioUrls[m.id];
   }
+  let curAudio = null;
+  function buildPlayer(url, name) {
+    const node = el("div", "wmp");
+    const a = document.createElement("audio"); a.src = url; a.preload = "metadata";
+    const PLAY = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg>';
+    const PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="4" width="5" height="16" fill="#fff"/><rect x="14" y="4" width="5" height="16" fill="#fff"/></svg>';
+    const pb = el("button", "wmp-btn"); pb.type = "button"; pb.innerHTML = PLAY; pb.setAttribute("aria-label", "Çal / duraklat");
+    const bar = document.createElement("input"); bar.type = "range"; bar.min = 0; bar.max = 1000; bar.value = 0; bar.className = "wmp-bar"; bar.setAttribute("aria-label", "İlerleme");
+    const tm = el("span", "wmp-t", "0:00 / 0:00");
+    const dl = el("a", "cw-dl", "İndir"); dl.href = url; dl.download = String(name || "ses").replace(/[^\w.\- ]+/g, "_");
+    const row = el("div", "wmp-row"); row.append(tm, dl);
+    node.append(pb, bar, el("span"), row, a);
+    const fmt = (t) => isFinite(t) && t >= 0 ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00";
+    let seeking = false;
+    const upd = () => {
+      if (!seeking && isFinite(a.duration) && a.duration > 0) bar.value = a.currentTime / a.duration * 1000;
+      bar.style.setProperty("--p", bar.value / 10 + "%");
+      tm.textContent = fmt(a.currentTime) + " / " + fmt(a.duration);
+    };
+    ["timeupdate", "durationchange", "seeked"].forEach((e) => a.addEventListener(e, upd));
+    a.addEventListener("loadedmetadata", () => {
+      if (!isFinite(a.duration)) { a.currentTime = 1e101; a.addEventListener("timeupdate", function f() { a.removeEventListener("timeupdate", f); a.currentTime = 0; }); }
+      upd();
+    });
+    a.addEventListener("play", () => { if (curAudio && curAudio !== a) curAudio.pause(); curAudio = a; pb.innerHTML = PAUSE; node.classList.add("playing"); });
+    a.addEventListener("pause", () => { pb.innerHTML = PLAY; node.classList.remove("playing"); });
+    a.addEventListener("ended", () => { pb.innerHTML = PLAY; node.classList.remove("playing"); bar.value = 0; upd(); });
+    pb.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+    bar.addEventListener("input", () => { seeking = true; if (isFinite(a.duration)) tm.textContent = fmt(bar.value / 1000 * a.duration) + " / " + fmt(a.duration); bar.style.setProperty("--p", bar.value / 10 + "%"); });
+    bar.addEventListener("change", () => { if (isFinite(a.duration)) a.currentTime = bar.value / 1000 * a.duration; seeking = false; });
+    return { node, audio: a };
+  }
   function audioCard(m) {
     if (audioCards[m.id]) return audioCards[m.id];
     const card = el("div", "cw-audio");
@@ -2244,13 +2286,12 @@
       btn.disabled = true; btn.textContent = "Yükleniyor...";
       try {
         const url = await getAudioUrl(m);
-        const a = document.createElement("audio");
-        a.controls = true; a.src = url;
-        const dl = el("a", "cw-dl", "İndir");
-        dl.href = url; dl.download = String(m.name || "ses").replace(/[^\w.\- ]+/g, "_");
-        holder.replaceChildren(a, dl);
+        const bx = $("chatMsgs"), nb = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 120;
+        const pl = buildPlayer(url, m.name);
+        holder.replaceChildren(pl.node);
         btn.remove();
-        a.play().catch(() => {});
+        if (nb) bx.scrollTop = bx.scrollHeight;
+        pl.audio.play().catch(() => {});
       } catch (e) { btn.disabled = false; btn.textContent = "Tekrar dene"; showBanner("Dosya yüklenemedi. " + (e.code ? errText(e) : e.message)); }
     };
     card.append(el("div", null, "\u266B " + String(m.name || "ses dosyası") + " (" + fmtSize(m.size) + ")"), btn, holder);
