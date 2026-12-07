@@ -485,6 +485,29 @@
 .wmp-bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:1px solid #1f5b9e;background:#dbeaf8}
 .wmp-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#44566a;grid-column:2}
 .wmp.playing .wmp-t{color:#1f5b9e;font-weight:600}
+
+/* ---------- v12: Windows Live Messenger 2009 sohbet penceresi ---------- */
+:root { --wl-accent: #8fd0ee; } /* ileride ayarlardan seçilecek tema rengi */
+.avatar { padding: calc(var(--sz) * .07); border-radius: 11%;
+  box-shadow: 0 0 0 1px var(--edge, #7fa3be), 0 1px 5px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.9), inset 0 0 5px rgba(255,255,255,.6); }
+.avatar .pic { border-radius: 0; box-shadow: 0 0 0 1px rgba(40,70,100,.8); }
+.cw-toolbar { position: relative; gap: 0; padding: 2px 4px; overflow: visible; background: linear-gradient(180deg, #fbfdff 0%, #e4eff9 55%, #d3e4f2 100%); border-bottom: 1px solid #a9c4dc; }
+.tb-l { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tb-l::-webkit-scrollbar { display: none; }
+.tb-r { display: flex; flex: none; }
+.tb-chev { flex: none; color: #6b86a2; font-size: 11px; padding: 0 4px; }
+.cw-toolbar .cw-tb { color: #1d3a5c; text-shadow: none; font-size: 13px; padding: 6px 7px; display: inline-flex; align-items: center; gap: 5px; }
+.cw-toolbar .cw-tb:active { background: rgba(47,111,176,.14); border-color: rgba(47,111,176,.35); }
+.cw-toolbar .cw-tb svg { width: 18px; height: 18px; flex: none; }
+.cw-toolbar .cw-tb small { font-size: 9px; color: #555; }
+.tb-menu { position: absolute; right: 4px; top: 100%; z-index: 30; display: grid; min-width: 180px; background: #fff; border: 1px solid #8fb0cf; border-radius: 3px; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.tb-menu button { background: none; border: 0; text-align: left; font: inherit; font-size: 14px; padding: 10px 12px; color: #1d3a5c; cursor: pointer; }
+.tb-menu button + button { border-top: 1px solid #e1ebf3; }
+.cw-head { padding: 10px 12px 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--wl-accent) 42%, #fff) 0%, #fff 100%); border-bottom: 2px solid var(--wl-accent); }
+.cw-hname { font-size: 25px; font-weight: 400; }
+.cw-hname small { font-size: 14px; }
+#callBtn { width: 17px; border-radius: 50%; }
+#nudgeBtn2 svg { width: 30px; }
 </style>
 </head>
 <body>
@@ -583,9 +606,23 @@
     <button class="cw-close" id="chatBack" type="button" aria-label="Sohbeti kapat" title="Sohbeti kapat">&#10005;</button>
   </div>
   <div class="cw-toolbar">
-    <button class="cw-tb hidden" id="nudgeBtn" type="button">Titreşim</button>
-    <button class="cw-tb" id="blockBtn" type="button">Engelle</button>
-    <button class="cw-tb" id="removeBtn" type="button">Arkadaşlıktan çıkar</button>
+    <div class="tb-l">
+      <button class="cw-tb hidden" id="nudgeBtn" type="button">Titreşim</button>
+      <button class="cw-tb" id="tbPhotos" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="13" rx="1" fill="#e8f3fb" stroke="#2f6fb0"/><circle cx="7" cy="8" r="1.700" fill="#f2a31f"/><path d="M3 15l4-4 3 3 3-4 4 5z" fill="#4aa04a"/></svg>Fotoğraflar</button>
+      <button class="cw-tb" id="tbFiles" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="6" r="2.700" fill="#4f9fda"/><path d="M1.500 15c0-3.200 2-4.700 5.500-4.700s5.500 1.500 5.500 4.700z" fill="#4f9fda"/><circle cx="13.500" cy="7" r="2.300" fill="#8cc4ea"/><path d="M12 15c0-2.600 1.500-4 4-4s3 1.400 3 4z" fill="#8cc4ea"/></svg>Dosyalar</button>
+      <button class="cw-tb" id="tbVideo" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="8" r="5.800" fill="#d7e6f3" stroke="#3b6ea3"/><circle cx="10" cy="8" r="2.500" fill="#2b4f7a"/><path d="M5 17h10" stroke="#3b6ea3" stroke-width="2.200"/></svg>Görüntülü</button>
+      <button class="cw-tb" id="tbCall" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 9c0-1.500 3.500-3.500 7.500-3.500S17.500 7.500 17.500 9v2.200l-3.500 1.100v-2.300c-2.300-1-5.700-1-8 0v2.300L2.500 11.200z" fill="#6a7f94" stroke="#43566b" stroke-width=".8"/></svg>Arama</button>
+      <button class="cw-tb" id="tbGames" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="11" height="15" rx="1.500" fill="#fff" stroke="#555"/><path d="M9.500 5.500c-2 2-3 3-3 4.200a1.600 1.600 0 003 .6c0 1-.4 1.700-1 2.100h2c-.6-.4-1-1.100-1-2.100a1.600 1.600 0 003-.6c0-1.200-1-2.200-3-4.200z" fill="#222"/></svg>Oyunlar</button>
+    </div>
+    <span class="tb-chev" aria-hidden="true">&#9656;</span>
+    <div class="tb-r">
+      <button class="cw-tb" id="tbBrush" type="button" aria-label="Tema"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17c2.500 0 4.200-1 4.200-3.200l-1-1 7.300-9.300 3 3-9.300 7.300-1-1C3.200 13.800 4 15.500 3 17z" fill="#c8402b" stroke="#8a2a1a" stroke-width=".7"/><path d="M13 4l3 3" stroke="#3a9a3a" stroke-width="2"/></svg></button>
+      <button class="cw-tb" id="tbMenu" type="button" aria-label="Diğer işlemler"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="12" height="16" fill="#fff" stroke="#5a7ea3"/><path d="M6 6h6M6 9h6M6 12h4" stroke="#5a7ea3"/></svg><small>&#9662;</small></button>
+    </div>
+    <div class="tb-menu hidden" id="tbMenuList">
+      <button id="blockBtn" type="button">Engelle</button>
+      <button id="removeBtn" type="button">Arkadaşlıktan çıkar</button>
+    </div>
   </div>
   <p class="banner hidden" id="chatBanner" role="alert"></p>
 
@@ -598,7 +635,7 @@
       <div class="cw-pic">
         <div class="cw-rbtns">
           <button class="cw-round" id="picCollapseBottom" type="button" aria-label="Resimleri gizle">&#9662;</button>
-          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 24 24" width="13" height="13" fill="#34597e"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4z"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
+          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="6.500" r="4.800" fill="#dbe9f5" stroke="#34597e"/><circle cx="8" cy="6.500" r="2" fill="#34597e"/><path d="M4 14h8" stroke="#34597e" stroke-width="1.800"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
         </div>
         <div class="avatar" id="sideMe"></div>
       </div>
@@ -630,7 +667,7 @@
           <div class="cw-strip">
             <button class="cw-ico" id="emoToggle" type="button" aria-label="Emoji"><span>&#9662;</span></button>
             <button class="cw-ico" id="winkToggle" type="button" aria-label="Göz kırpmalar" title="Göz kırpmalar"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4" fill="#ffd23a" stroke="#b07d00" stroke-width="1.500"/><path d="M12 6l1.800 4 4.300.4-3.300 2.800 1 4.200-3.800-2.300-3.800 2.300 1-4.200-3.300-2.800 4.300-.4z" fill="#e8532a" stroke="#a52e0f" stroke-width=".8"/></svg><span>&#9662;</span></button>
-            <button class="cw-ico" id="nudgeBtn2" type="button" aria-label="Titreşim gönder" title="Titreşim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4"/></svg></button>
+            <button class="cw-ico" id="nudgeBtn2" type="button" aria-label="Titreşim gönder" title="Titreşim gönder"><svg viewBox="0 0 28 24"><path d="M3 8c-1.500 2.500-1.500 5.500 0 8M6.500 9c-1 2-1 4 0 6M25 8c1.500 2.500 1.500 5.500 0 8M21.500 9c1 2 1 4 0 6" stroke="#3b6ea3" stroke-width="1.600" fill="none" stroke-linecap="round"/><circle cx="14" cy="12" r="7.500" fill="#ffd93b" stroke="#c98a00"/><circle cx="11.500" cy="10" r="1" fill="#333"/><circle cx="16.500" cy="10" r="1" fill="#333"/><path d="M10 14c2 2.500 6 2.500 8 0" stroke="#7a4a00" fill="none" stroke-width="1.300"/></svg></button>
             <span class="cw-sep"></span>
             <button class="cw-ico" id="fontBtn" type="button" aria-label="Yazı stili" title="Yazı stili"><span class="fa">A</span></button>
             <button class="cw-ico" id="imgBtn" type="button" aria-label="Resim gönder" title="Resim gönder"><svg viewBox="0 0 24 24" fill="none" stroke="#34597e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg></button>
@@ -1522,7 +1559,7 @@
   function updateChatHeader(x) {
     chatFriend = x;
     chatWith.name = x.name;
-    $("cwTitle").textContent = x.name;
+    $("cwTitle").textContent = (x.name) + " - Konuşma";
     $("chName").textContent = x.name;
     $("chStatus").textContent = "(" + statusFull(x.st) + ")";
     $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || "");
@@ -1655,6 +1692,14 @@
   }
   window.addEventListener("popstate", () => { if (chatWith) closeChat(true); });
   $("chatBack").onclick = () => closeChat();
+  $("tbPhotos").onclick = () => $("imgBtn").click();
+  $("tbFiles").onclick = () => $("audioBtn").click();
+  $("tbVideo").onclick = () => $("callBtn").click();
+  $("tbCall").onclick = () => showBanner("Sesli arama yakında eklenecek.");
+  $("tbGames").onclick = () => showBanner("Oyunlar yakında eklenecek.");
+  $("tbBrush").onclick = () => showBanner("Tema rengi seçeneği yakında eklenecek.");
+  $("tbMenu").onclick = (e) => { e.stopPropagation(); $("tbMenuList").classList.toggle("hidden"); };
+  document.addEventListener("click", () => $("tbMenuList").classList.add("hidden"));
   $("blockBtn").onclick = () => { if (chatFriend) { target = chatFriend; $("fdBlock").onclick(); } };
   $("removeBtn").onclick = () => { if (chatFriend) { target = chatFriend; $("fdRemove").onclick(); } };
 
