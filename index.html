@@ -508,6 +508,33 @@
 .cw-hname small { font-size: 14px; }
 #callBtn { width: 17px; border-radius: 50%; }
 #nudgeBtn2 svg { width: 30px; }
+#updBar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;width:min(340px,calc(100vw - 16px));padding:8px 10px;font-size:14px;color:#111;background:linear-gradient(180deg,#f4faff,#dbeefb);border:1px solid #6c8fb4;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+#updBar span{flex:1}
+
+/* ---------- v13: WLM 2009 cam avatar çerçevesi, kompakt liste, ayarlar ---------- */
+.avatar { padding: calc(var(--sz) * .095); border-radius: 14%;
+  background: radial-gradient(70% 30% at 50% 100%, rgba(255,255,255,.7), rgba(255,255,255,0) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.3) 46%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, var(--f1) 0%, var(--f2) 50%, var(--f3) 100%);
+  box-shadow: 0 0 0 1px var(--edge, #7fa3be), 0 4px 7px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -2px 4px rgba(255,255,255,.35); }
+.avatar::after { background: linear-gradient(165deg, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 38%); }
+.avatar .pic { border-radius: 0; box-shadow: 0 0 0 2px #f3f3f3, 0 0 0 3px rgba(60,40,40,.55); }
+.avatar.st-offline { --f1: #f6f6f6; --f2: #c8ccd0; --f3: #8f959b; --edge: #7d838a; }
+.sq { display: inline-block; width: 13px; height: 13px; border-radius: 3px; flex: none; border: 1px solid #5f9a52; background: linear-gradient(180deg, #c6f2b2, #45c42f 55%, #2c9b1a); }
+.sq.busy { border-color: #9a3a30; background: linear-gradient(180deg, #ffc9c0, #e9533f 55%, #c3301e); }
+.sq.away { border-color: #b48a1c; background: linear-gradient(180deg, #ffeaa6, #f7bc35 55%, #de9c12); }
+.sq.offline { border-color: #8f9aa6; background: linear-gradient(180deg, #fff, #e8edf2); }
+.a-client .wl-rt { font-size: 14.5px; } .a-client .wl-rn { color: #1b1b1b; } .a-client .wl-rs { color: #8a8a8a; }
+.wl-group.sub { padding: 5px 10px 3px 26px; font-size: 14px; }
+.wl-sub .wl-row, .wl-sub .fav-row { margin-left: 14px; }
+.set-body { max-height: 72dvh; overflow: auto; display: grid; gap: 8px; padding: 12px; }
+.set-body h4 { margin: 8px 0 0; font-size: 14px; color: #1e395b; border-bottom: 1px solid #d5e2ee; padding-bottom: 3px; }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.set-col { display: grid; gap: 4px; font-size: 13px; color: #44566a; }
+.set-chk { display: flex; align-items: center; gap: 8px; font-size: 14px; } .set-chk input { width: auto; }
+.set-note { margin: 0; font-size: 12.5px; color: #667; }
+.swatches { display: flex; gap: 8px; } .sw { width: 28px; height: 28px; border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px #7a8fa3; cursor: pointer; padding: 0; }
+.sw.on { box-shadow: 0 0 0 2px #1f5b9e; }
 </style>
 </head>
 <body>
@@ -588,7 +615,7 @@
         <div class="sb-box"><input id="searchInput" type="search" placeholder="Kişi ara..." autocomplete="off"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#8b8f94" stroke-width="2"><circle cx="8" cy="8" r="5.500"/><path d="M12 12l5 5"/></svg></div>
         <button class="wl-ib" id="addBtn" type="button" aria-label="Arkadaş ekle"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="8" r="3.600" fill="#7fc3e8" stroke="#2c78a8"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6z" fill="#7fc3e8" stroke="#2c78a8"/><path d="M19 4v8M15 8h8" stroke="#3fae49" stroke-width="3"/></svg><small>&#9662;</small></button>
         <button class="wl-ib" type="button" aria-label="Uygulamalar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2l9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="#f0a02a" stroke="#2c5fa0"/><path d="M12 2l9 4v6c0 5-4 8-9 10z" fill="#2d7bd0" opacity=".8"/></svg></button>
-        <button class="wl-ib" type="button" aria-label="Görünüm"><svg viewBox="0 0 24 24" width="22" height="22" fill="#5a7ea3"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></button>
+        <button class="wl-ib" id="viewBtn" type="button" aria-label="Görünüm"><svg viewBox="0 0 24 24" width="22" height="22" fill="#5a7ea3"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></button>
         <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="15" height="18" fill="#fff" stroke="#5a7ea3"/><path d="M7 8h9M7 12h9M7 16h6" stroke="#5a7ea3" stroke-width="1.500"/></svg><small>&#9662;</small></button>
       </div>
       <section class="wl-list" id="contacts"></section>
@@ -756,6 +783,29 @@
 <input type="file" id="audioInput" accept="audio/*,.mp3" class="hidden">
 
 <!-- Durum penceresi -->
+<dialog id="setDlg">
+  <div class="titlebar">Ayarlar</div>
+  <div class="dlg-body set-body">
+    <h4>Hesap</h4>
+    <div class="set-row"><span>E-posta</span><b id="setEmail"></b></div>
+    <label class="set-col">Görünen ad<input id="setName" type="text" maxlength="24"></label>
+    <button class="btn light" id="setSaveName" type="button">Adı kaydet</button>
+    <button class="btn light" id="setReset" type="button">Şifre sıfırlama e-postası gönder</button>
+    <button class="btn light" id="setLogout" type="button">Oturumu kapat</button>
+    <h4>Görünüm</h4>
+    <label class="set-col">Kişi listesi<select id="setView"><option value="compact">Kompakt (avatarsız)</option><option value="avatars">Avatarlı</option></select></label>
+    <label class="set-col">Sıralama<select id="setSort"><option value="status">Duruma göre</option><option value="name">İsme göre</option></select></label>
+    <label class="set-chk"><input id="setOffline" type="checkbox"> Çevrimdışı kişileri göster</label>
+    <div class="set-col">Tema rengi<div class="swatches" id="setSwatches"></div></div>
+    <h4>Bildirimler</h4>
+    <label class="set-chk"><input id="setSound" type="checkbox"> Sesler</label>
+    <label class="set-chk"><input id="setSignin" type="checkbox"> Oturum açtı bildirimi</label>
+    <h4>Gruplar</h4>
+    <div id="setGroups"></div>
+    <button class="btn light" id="setAddGroup" type="button">Yeni grup ekle</button>
+    <button class="btn" id="setClose" type="button">Kapat</button>
+  </div>
+</dialog>
 <dialog id="statusDlg">
   <div class="titlebar">Durumun</div>
   <div class="dlg-body">
@@ -1380,6 +1430,7 @@
 
   const seenPresence = {};
   function signInToast(id) {
+    if (getSet().signin === false) return;
     const p = profiles[id] || {};
     const f = friendships.find((q) => q.status === "accepted" && otherUid(q) === id);
     const name = p.displayName || (f && f.names && f.names[id]) || "?";
@@ -1398,9 +1449,94 @@
     if ($("meStatus").value !== "busy") { if (!playSprite("signin")) playMessage(); }
   }
   // ---- Liste çizimi (Windows Live Messenger tarzı) ----
+  // ---- Ayarlar, gruplar, menüler ----
+  const DEF = { view: "compact", sounds: true, signin: true, offline: true, accent: "#8fd0ee", sort: "status" };
+  function getSet() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem("lm_settings") || "{}")); } catch (e) { return Object.assign({}, DEF); } }
+  function putSet(patch) { const v = Object.assign(getSet(), patch); try { localStorage.setItem("lm_settings", JSON.stringify(v)); } catch (e) {} return v; }
+  function applyAccent() { document.documentElement.style.setProperty("--wl-accent", getSet().accent); }
+  applyAccent();
+  function getGroups() { try { const g = JSON.parse(localStorage.getItem("lm_groups") || "null"); if (g && g.list && g.map) return g; } catch (e) {} return { list: [], map: {} }; }
+  function saveGroups(g) { try { localStorage.setItem("lm_groups", JSON.stringify(g)); } catch (e) {} render(); }
+  function addGroup(name, uid) { const g = getGroups(); const id = "g" + Date.now().toString(36); g.list.push({ id, name }); if (uid) g.map[uid] = id; saveGroups(g); }
+  function openMenu(title, items) {
+    const d = document.createElement("dialog"); const body = el("div", "dlg-body");
+    const close = () => { try { d.close(); } catch (e) {} d.remove(); };
+    items.forEach((it) => { const b = el("button", "btn light", it.label); b.type = "button"; b.onclick = () => { close(); if (it.fn) it.fn(); }; body.append(b); });
+    const c = el("button", "btn light", "Kapat"); c.type = "button"; c.onclick = close; body.append(c);
+    d.append(el("div", "titlebar", title), body); d.addEventListener("close", () => d.remove()); document.body.append(d); d.showModal();
+  }
+  function askText(title, initial, cb) {
+    const d = document.createElement("dialog"); const body = el("div", "dlg-body");
+    const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.value = initial || "";
+    const ok = el("button", "btn", "Tamam"), no = el("button", "btn light", "İptal"); ok.type = no.type = "button";
+    const close = () => { try { d.close(); } catch (e) {} d.remove(); };
+    ok.onclick = () => { const v = inp.value.trim(); close(); if (v) cb(v); }; no.onclick = close;
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
+    body.append(inp, ok, no); d.append(el("div", "titlebar", title), body); d.addEventListener("close", () => d.remove()); document.body.append(d); d.showModal(); inp.focus();
+  }
+  function longPress(node, onLong, onTap) {
+    let tm = null, fired = false;
+    node.addEventListener("touchstart", () => { fired = false; tm = setTimeout(() => { fired = true; onLong(); }, 550); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => clearTimeout(tm), { passive: true }));
+    node.addEventListener("contextmenu", (e) => { e.preventDefault(); onLong(); });
+    node.onclick = () => { if (fired) { fired = false; return; } onTap(); };
+  }
+  function toggleFav(x) { const f = getFavs(); const i = f.indexOf(x.id); if (i < 0) f.push(x.id); else f.splice(i, 1); localStorage.setItem("favs", JSON.stringify(f)); showBanner(i < 0 ? x.name + " favorilere eklendi." : x.name + " favorilerden çıkarıldı."); render(); }
+  function pickGroup(x) {
+    const items = getGroups().list.map((g) => ({ label: g.name, fn: () => { const q = getGroups(); q.map[x.id] = g.id; saveGroups(q); } }));
+    items.push({ label: "+ Yeni grup oluştur", fn: () => askText("Yeni grup", "", (n) => addGroup(n, x.id)) });
+    openMenu("Gruba ekle", items);
+  }
+  function openContactMenu(x) {
+    const G = getGroups(), inG = G.list.some((g) => g.id === G.map[x.id]);
+    const items = [{ label: "Sohbet aç", fn: () => openChat(x) }, { label: getFavs().includes(x.id) ? "Favorilerden çıkar" : "Favorilere ekle", fn: () => toggleFav(x) }, { label: inG ? "Başka gruba taşı" : "Gruba ekle", fn: () => pickGroup(x) }];
+    if (inG) items.push({ label: "Gruptan çıkar", fn: () => { const q = getGroups(); delete q.map[x.id]; saveGroups(q); } });
+    openMenu(x.name, items);
+  }
+  function renameGroup(g, after) { askText("Grup adı", g.name, (n) => { const q = getGroups(); const t = q.list.find((i) => i.id === g.id); if (t) t.name = n; saveGroups(q); if (after) after(); }); }
+  function deleteGroup(g, after) { const q = getGroups(); q.list = q.list.filter((i) => i.id !== g.id); for (const k in q.map) if (q.map[k] === g.id) delete q.map[k]; saveGroups(q); if (after) after(); }
+  function openGroupMenu(g) { openMenu(g.name, [{ label: "Yeniden adlandır", fn: () => renameGroup(g) }, { label: "Grubu sil", fn: () => deleteGroup(g) }]); }
+  const SW = ["#8fd0ee", "#a6dc8a", "#f7c56b", "#f4a6c0", "#c3a8e8", "#c9ced4"];
+  function drawSwatches() {
+    const w = $("setSwatches"); w.replaceChildren(); const cur = getSet().accent;
+    SW.forEach((c) => { const b = el("button", "sw" + (c === cur ? " on" : "")); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "Tema rengi"); b.onclick = () => { putSet({ accent: c }); applyAccent(); drawSwatches(); }; w.append(b); });
+  }
+  function drawSetGroups() {
+    const w = $("setGroups"); w.replaceChildren(); const G = getGroups();
+    if (!G.list.length) { w.append(el("p", "set-note", "Henüz grup yok. Bir kişiye uzun basıp \"Gruba ekle\" diyebilir ya da aşağıdan grup oluşturabilirsin.")); return; }
+    G.list.forEach((g) => {
+      const r = el("div", "set-row"); r.append(el("span", null, g.name));
+      const a = el("button", "mini", "Ad"), d = el("button", "mini no", "Sil"); a.type = d.type = "button";
+      a.onclick = () => renameGroup(g, drawSetGroups); d.onclick = () => deleteGroup(g, drawSetGroups);
+      const bx = el("div"); bx.style.display = "flex"; bx.style.gap = "6px"; bx.append(a, d); r.append(bx); w.append(r);
+    });
+  }
+  function openSettings() {
+    const s = getSet();
+    $("setEmail").textContent = me.email || ""; $("setName").value = me.displayName || "";
+    $("setView").value = s.view; $("setSort").value = sortMode; $("setOffline").checked = s.offline !== false;
+    $("setSound").checked = s.sounds !== false; $("setSignin").checked = s.signin !== false;
+    drawSwatches(); drawSetGroups(); $("setDlg").showModal();
+  }
+  $("setView").onchange = () => { putSet({ view: $("setView").value }); render(); };
+  $("setSort").onchange = () => { sortMode = $("setSort").value; putSet({ sort: sortMode }); render(); };
+  $("setOffline").onchange = () => { putSet({ offline: $("setOffline").checked }); render(); };
+  $("setSound").onchange = () => putSet({ sounds: $("setSound").checked });
+  $("setSignin").onchange = () => putSet({ signin: $("setSignin").checked });
+  $("setAddGroup").onclick = () => askText("Yeni grup", "", (n) => { addGroup(n); drawSetGroups(); });
+  $("setClose").onclick = () => $("setDlg").close();
+  $("setLogout").onclick = () => { $("setDlg").close(); $("logoutBtn").onclick(); };
+  $("setSaveName").onclick = () => act(async () => {
+    const n = $("setName").value.trim(); if (!n) return;
+    await updateDoc(doc(db, "users", me.uid), { displayName: n });
+    try { await updateProfile(auth.currentUser, { displayName: n }); } catch (e) {}
+    $("meName").textContent = n; showBanner("Görünen ad güncellendi.");
+  });
+  $("setReset").onclick = () => act(async () => { await sendPasswordResetEmail(auth, me.email); showBanner("Şifre sıfırlama e-postası gönderildi."); });
+
   const collapsed = {};
   let searchQuery = "";
-  let sortMode = "status";
+  let sortMode = getSet().sort || "status";
   const PI_COL = { online: ["#a8ee74", "#2e9f18"], busy: ["#ff9d92", "#cf2f1d"], away: ["#ffe582", "#d89d00"], offline: ["#dde3e8", "#86929c"] };
   const piCache = {};
   function personUri(st) {
@@ -1475,43 +1611,40 @@
     }
 
     // Favoriler / Gruplar / Diğer kişiler
-    const favs = getFavs();
-    const press = (row, x) => {
-      let tm; const toggle = () => { const f = getFavs(); const i = f.indexOf(x.id); if (i < 0) f.push(x.id); else f.splice(i, 1); localStorage.setItem("favs", JSON.stringify(f)); showBanner(i < 0 ? x.name + " favorilere eklendi." : x.name + " favorilerden çıkarıldı."); render(); };
-      row.addEventListener("touchstart", () => { tm = setTimeout(() => { tm = null; row.dataset.lp = "1"; toggle(); }, 600); }, { passive: true });
-      ["touchend", "touchmove", "touchcancel"].forEach((e) => row.addEventListener(e, () => clearTimeout(tm), { passive: true }));
-      row.addEventListener("contextmenu", (e) => { e.preventDefault(); toggle(); });
-      row.onclick = () => { if (row.dataset.lp) { delete row.dataset.lp; return; } openChat(x); };
+    const S = getSet(), G = getGroups(), favs = getFavs(), compact = S.view !== "avatars";
+    const list = S.offline === false ? shown.filter((x) => x.st !== "offline") : shown;
+    const subOf = (x) => (x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage);
+    const gOf = (x) => (G.list.some((g) => g.id === G.map[x.id]) ? G.map[x.id] : null);
+    const mkRow = (x) => {
+      const row = el("div", compact ? "wl-row" + (x.st === "offline" ? " off" : "") : "fav-row"), sub = subOf(x);
+      if (compact) {
+        const t = el("div", "wl-rt"); t.append(el("span", "wl-rn", x.name)); if (sub) t.append(el("span", "wl-rs", " - " + sub));
+        row.append(el("span", "sq " + x.st), t);
+      } else {
+        const t = el("div", "ft"); t.append(el("span", "fn", x.name)); if (sub) t.append(el("span", "fm", sub));
+        row.append(avatarEl(x.name, x.p.photo, x.st), t);
+      }
+      if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
+      longPress(row, () => openContactMenu(x), () => openChat(x));
+      return row;
     };
-    const favList = shown.filter((x) => favs.includes(x.id));
-    const favRows = favList.map((x) => {
-      const row = el("div", "fav-row");
-      const av = avatarEl(x.name, x.p.photo, x.st);
-      const t = el("div", "ft"); t.append(el("span", "fn", x.name));
-      const sub = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage;
-      if (sub) t.append(el("span", "fm", sub));
-      row.append(av, t);
-      if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
-      press(row, x); return row;
+    const cnt = (arr) => arr.filter((x) => x.st !== "offline").length + "/" + arr.length;
+    const gF = group("favs", "Favoriler", cnt(friends.filter((x) => favs.includes(x.id))), list.filter((x) => favs.includes(x.id)).map(mkRow));
+    gF.firstChild.prepend(el("span", "star", "\u2605")); box.append(gF);
+    if (collapsed.groups === undefined) collapsed.groups = !G.list.length;
+    const gRows = G.list.map((g) => {
+      const sec = el("div", "wl-sub"), h = el("div", "wl-group sub"), k = "g" + g.id;
+      h.append(el("span", "tri", collapsed[k] ? "\u25B8" : "\u25BE"), el("b", null, g.name), el("span", "c", " (" + cnt(friends.filter((x) => gOf(x) === g.id)) + ")"));
+      longPress(h, () => openGroupMenu(g), () => { collapsed[k] = !collapsed[k]; render(); });
+      sec.append(h);
+      if (!collapsed[k]) list.filter((x) => gOf(x) === g.id).forEach((x) => sec.append(mkRow(x)));
+      return sec;
     });
-    const frows = shown.map((x) => {
-      const row = el("div", "wl-row" + (x.st === "offline" ? " off" : ""));
-      const t = el("div", "wl-rt");
-      t.append(el("span", "wl-rn", x.name + (x.st === "busy" ? " (Meşgul)" : x.st === "away" ? " (Uzakta)" : "")));
-      const sub = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage;
-      if (sub) t.append(el("span", "wl-rs", " - " + sub));
-      row.append(personIcon(x.st), t);
-      if (unread[x.id]) row.append(el("span", "badge", String(unread[x.id])));
-      press(row, x); return row;
-    });
-    if (!friends.length) frows.push(el("div", "wl-empty", "Henüz arkadaşın yok. Yukarıdaki arkadaş ekle simgesiyle e-posta adresinden birini ekleyebilirsin."));
-    else if (!shown.length) frows.push(el("div", "wl-empty", "Sonuç bulunamadı."));
-    const favOn = favList.filter((x) => x.st !== "offline").length;
-    const gF = group("favs", "Favoriler", favOn + "/" + favList.length, favRows); gF.firstChild.prepend(el("span", "star", "\u2605"));
-    box.append(gF);
-    collapsed.groups = collapsed.groups === undefined ? true : collapsed.groups;
-    box.append(group("groups", "Gruplar", "0/0", []));
-    box.append(group("friends", "Diğer Kişiler", onlineCount + "/" + friends.length, frows));
+    box.append(group("groups", "Gruplar", cnt(friends.filter(gOf)), gRows));
+    const orows = list.filter((x) => !gOf(x)).map(mkRow);
+    if (!friends.length) orows.push(el("div", "wl-empty", "Henüz arkadaşın yok. Yukarıdaki arkadaş ekle simgesiyle e-posta adresinden birini ekleyebilirsin."));
+    else if (!list.length) orows.push(el("div", "wl-empty", "Sonuç bulunamadı."));
+    box.append(group("friends", "Diğer Kişiler", cnt(friends.filter((x) => !gOf(x))), orows));
 
     // Gönderdiğim istekler
     if (outgoing.length) {
@@ -1545,11 +1678,12 @@
   }
 
   $("searchInput").addEventListener("input", () => { searchQuery = $("searchInput").value.trim().toLocaleLowerCase("tr"); render(); });
-  $("sortBtn").onclick = () => {
-    sortMode = sortMode === "status" ? "name" : "status";
-    showBanner(sortMode === "name" ? "Ada göre sıralandı." : "Duruma göre sıralandı.");
-    render();
-  };
+  $("sortBtn").onclick = () => openMenu("Menü", [
+    { label: "Ayarlar", fn: openSettings },
+    { label: "Yeni grup oluştur", fn: () => askText("Yeni grup", "", (n) => addGroup(n)) },
+    { label: sortMode === "status" ? "Ada göre sırala" : "Duruma göre sırala", fn: () => { sortMode = sortMode === "status" ? "name" : "status"; putSet({ sort: sortMode }); render(); } }
+  ]);
+  $("viewBtn").onclick = () => { const v = getSet().view === "avatars" ? "compact" : "avatars"; putSet({ view: v }); showBanner(v === "avatars" ? "Avatarlar gösteriliyor." : "Avatarlar gizlendi."); render(); };
 
   // ---- Sohbet ----
   function statusFull(st) {
@@ -1706,6 +1840,7 @@
   // ---- Sesler (kendi ürettiğimiz kısa tonlar) ----
   let actx = null;
   function audio() {
+    if (getSet().sounds === false) return null;
     if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
     if (actx && actx.state === "suspended") actx.resume();
     return actx;
@@ -2470,6 +2605,30 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
+
+  // ---- Güncelleme kontrolü: GitHub'a yeni dosya yüklenince açık uygulama uyarı verir ----
+  (function () {
+    let base = null, shown = false;
+    const sig = async (opts) => { try { const r = await fetch(location.pathname, opts); return r.headers.get("etag") || r.headers.get("last-modified") || r.headers.get("content-length"); } catch (e) { return null; } };
+    function showUpdate() {
+      if (shown) return; shown = true;
+      const bar = document.createElement("div"); bar.id = "updBar";
+      const t = document.createElement("span"); t.textContent = "Yeni sürüm hazır.";
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "wl-btn2 primary"; ok.textContent = "Yenile";
+      const no = document.createElement("button"); no.type = "button"; no.className = "wl-btn2"; no.textContent = "Sonra";
+      ok.onclick = () => location.reload();
+      no.onclick = () => { bar.remove(); setTimeout(() => { shown = false; }, 10 * 60 * 1000); };
+      bar.append(t, ok, no); document.body.append(bar);
+    }
+    async function check() {
+      if (shown) return;
+      if (base === null) { base = await sig({ cache: "force-cache" }); if (base === null) base = await sig({ method: "HEAD", cache: "no-store" }); return; }
+      const v = await sig({ method: "HEAD", cache: "no-store" });
+      if (v && v !== base) showUpdate();
+    }
+    check(); setInterval(check, 120000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  })();
 </script>
 </body>
 </html>
