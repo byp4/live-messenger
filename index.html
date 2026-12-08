@@ -240,7 +240,6 @@
   .cw-rbtns { display: flex; gap: 5px; }
   .cw-round { width: 20px; height: 20px; border: 0; border-radius: 0; background: none; color: #34597e; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; display: grid; place-items: center; flex: none; }
   .cw-round:active { opacity: .55; }
-  #picCollapseBottom { border-radius: 50%; border: 1px solid #6d93b8; background: radial-gradient(circle at 40% 35%, #ffffff, #cde1f3); }
   .cw-body.collapsed .cw-pics { display: none; }
   .cw-body:not(.collapsed) #picOpen { display: none; }
 
@@ -738,12 +737,10 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   <div class="cw-body" id="chatBody">
     <aside class="cw-pics" id="sidePics">
       <div class="cw-pic">
-        <div class="cw-rbtns"><button class="cw-round" id="picCollapseTop" type="button" aria-label="Resimleri gizle">&#9662;</button></div>
         <div class="avatar" id="sideFriend"></div>
       </div>
       <div class="cw-pic">
         <div class="cw-rbtns">
-          <button class="cw-round" id="picCollapseBottom" type="button" aria-label="Resimleri gizle">&#9662;</button>
           <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="6.500" r="4.800" fill="#dbe9f5" stroke="#34597e"/><circle cx="8" cy="6.500" r="2" fill="#34597e"/><path d="M4 14h8" stroke="#34597e" stroke-width="1.800"/></svg></button><button class="cw-round" id="voiceBtn" type="button" aria-label="Sesli ara" title="Sesli ara"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.2 2.3z" fill="#dbe9f5" stroke="#34597e" stroke-width="1.3" stroke-linejoin="round"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
         </div>
         <div class="avatar" id="sideMe"></div>
@@ -2794,7 +2791,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     applySide();
     try { localStorage.setItem(SIDE_KEY, sideCollapsed ? "1" : "0"); } catch (e) {}
   }
-  ["picCollapseTop", "picCollapseBottom", "picOpen"].forEach((id) => { $(id).onclick = toggleSide; });
+  $("picOpen").onclick = toggleSide;
 
   // Emoji paneli
   function insertAtCursor(input, s) {
