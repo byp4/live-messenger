@@ -595,6 +595,26 @@ html.themed .cw-toolbar { background: linear-gradient(180deg, #fff 0%, var(--ac-
 html.themed .cw-head { background: linear-gradient(180deg, var(--wl-accent) 0%, var(--ac-m) 55%, var(--ac-l) 100%); border-bottom: 2px solid var(--ac-d); }
 html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(--wl-accent) 50%, var(--ac-d) 51%, var(--wl-accent) 100%); color: #14283c; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
 .cw-msgs .cw-line, .cw-msgs .cw-sys, .cw-msgs .cw-img, .cw-msgs .cw-audio { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- v15: referans WLM 2009 profil çerçevesi ve meşgul baloncuğu ---------- */
+.avatar { padding: calc(var(--sz) * .09); border-radius: 8%;
+  background:
+    radial-gradient(82% 46% at 50% 108%, rgba(255,255,255,.55), rgba(255,255,255,0) 72%),
+    linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.55) 28%, rgba(255,255,255,0) 49%),
+    linear-gradient(180deg, var(--f1) 0%, var(--f2) 46%, var(--f3) 100%);
+  box-shadow: 0 0 0 1px var(--edge, #7fa3be), 0 0 0 2px rgba(255,255,255,.72), 0 3px 6px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.6), inset 0 -2px 5px rgba(0,0,0,.12); }
+.avatar::after { background: linear-gradient(168deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 30%, rgba(255,255,255,0) 42%); }
+.avatar .pic { border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.95), inset 0 0 0 1px rgba(20,60,20,.28), inset 0 1px 3px rgba(0,0,0,.18); }
+.avatar.st-online { --f1: #dcffc9; --f2: #7cf045; --f3: #3fbf12; --edge: #24870a; --glow: rgba(90,240,40,.55); }
+.avatar.st-busy { --f1: #ffe4e0; --f2: #f25545; --f3: #b71a0e; --edge: #9c150a; --glow: rgba(240,70,55,.55); }
+.avatar.st-away { --f1: #fffcd5; --f2: #ffd92b; --f3: #d49c00; --edge: #b88400; --glow: rgba(255,215,40,.55); }
+.cw-head { align-items: center; padding: 9px 10px 8px; }
+.cw-htxt { text-align: center; }
+.cw-hname { justify-content: center; font-size: 22px; line-height: 1.25; }
+.cw-notice { display: flex; align-items: center; gap: 7px; width: calc(100% - 16px); margin: 6px auto 0; padding: 7px 11px; font-size: 12.5px; color: #3b3a22;
+  background: linear-gradient(180deg, #fffef4 0%, #fbfbd8 100%); border: 1px solid #e4dfa4; border-radius: 11px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.9); }
+.cw-notice svg { flex: none; }
 </style>
 </head>
 <body>
@@ -733,8 +753,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         <div class="cw-head">
           <button class="cw-round" id="picOpen" type="button" aria-label="Resimleri göster">&#9656;</button>
           <div class="cw-htxt">
-            <div class="cw-hname"><span id="chName"></span><small id="chStatus"></small></div>
-            <div class="cw-hsub" id="chSub"></div>
+            <div class="cw-hname"><span id="chName"></span></div>
           </div>
         </div>
         <div class="cw-notice hidden" id="cwNotice"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2f78c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="cwNoticeText"></span></div>
@@ -1752,8 +1771,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     chatWith.name = x.name;
     $("cwTitle").textContent = (x.name) + " - Konuşma";
     $("chName").textContent = x.name;
-    $("chStatus").textContent = "(" + statusFull(x.st) + ")";
-    $("chSub").textContent = x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : (x.p.personalMessage || "");
     setAvatar($("sideFriend"), x.name, x.p.photo, x.st);
     $("nudgeBtn").classList.toggle("dim", x.p.status === "busy");
     $("nudgeBtn2").classList.toggle("dim", x.p.status === "busy");
@@ -1824,7 +1841,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     box.replaceChildren();
     const myName = me.displayName || me.email;
     const cAt = lsGet("lm_clear")[chatWith.pairId] || 0, hid = new Set(lsGet("lm_hide")[chatWith.pairId] || []);
-    const vis = messages.filter((m) => !hid.has(m.id) && msgMs(m) > cAt);
+    const vis = messages.filter((m) => !gameEventMsg(m) && m.type !== "game" && !hid.has(m.id) && msgMs(m) > cAt);
     if (!vis.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
     let lastFrom = null, lastKind = null, lastIncoming = null;
     vis.forEach((m) => {
@@ -2045,6 +2062,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     }, () => {});
   }
   function onIncoming(pairId, friendId, m) {
+    if (gameEventMsg(m) || m.type === "game") return;   // oyun hamleleri sohbet bildirimi sayılmaz
     const open = chatWith && chatWith.pairId === pairId;
     if (open) showTyping("");
     { const wk = winkId(m); if (wk && open) playWink(wk); }
@@ -2132,15 +2150,33 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("nowForm").addEventListener("submit", async (ev) => { ev.preventDefault(); const v = $("nowInput").value.trim(); const y = await ytNow(v); saveNow((y || v).slice(0, 80)); });
 
 
-  // ---- İki kişilik oyunlar: satranç ve XOX (oyun durumu sohbetin alt koleksiyonunda) ----
+  // ---- İki kişilik oyunlar: durum, sohbet mesajı günlüğünde tutulur (ek Firestore kuralı gerekmez) ----
   const GAME_RE = /^\[\[game:(chess|xox):([\w-]+)\]\]$/;
   const GAME_NAME = { chess: "Satranç", xox: "XOX" };
   const XOX_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  let game = null;   // açık oyun: { pairId, id, kind, unsub, cur, sel, chess }
+  let game = null;   // açık oyun: { pairId, id, kind, unsub, cur, sel, chess, evs }
   let gameSeq = 0;   // açma/kapama yarışlarını önlemek için
   function gameInvite(m) {
     const x = m && m.type === "text" && GAME_RE.exec(m.text || "");
     return x ? { kind: x[1], id: x[2] } : null;
+  }
+  // Oyun olayları da sıradan metin mesajıdır: mevcut mesaj izinleri ve sorguları yeterli olur.
+  const GM_RE = /^\[\[gm:([\w-]+):([a-z]+)(?::([\w-]+))?\]\]$/;
+  function gameEventMsg(m) {
+    const x = m && m.type === "text" && GM_RE.exec(m.text || "");
+    return x ? { id: x[1], ev: x[2], arg: x[3] || "" } : null;
+  }
+  function gameEventFromMsg(m) {
+    const gi = gameInvite(m);
+    if (gi) return { id: m.id, from: m.from, ev: "invite", gid: gi.id, gk: gi.kind, createdAt: m.createdAt };
+    const ge = gameEventMsg(m);
+    if (!ge) return null;
+    let data = null;
+    if (ge.ev === "move") {
+      if (/^\d$/.test(ge.arg)) data = { i: Number(ge.arg) };
+      else if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(ge.arg)) data = { from: ge.arg.slice(0, 2), to: ge.arg.slice(2, 4), promotion: ge.arg.slice(4) || "q" };
+    }
+    return { id: m.id, from: m.from, ev: ge.ev, gid: ge.id, data: data, createdAt: m.createdAt };
   }
   function gameErr(e) {
     if (!e) return "İşlem yapılamadı.";
@@ -2158,12 +2194,13 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     });
   }
   function myGameSide(g) {
+    if (!g || !me) return null;
     const p = g.players || {};
     if (g.kind === "chess") return p.w === me.uid ? "w" : p.b === me.uid ? "b" : null;
     return p.x === me.uid ? "x" : p.o === me.uid ? "o" : null;
   }
   function oppUid(g) {
-    const p = g.players || {};
+    const p = (g && g.players) || {};
     if (g.kind === "chess") return p.w === me.uid ? p.b : p.w;
     return p.x === me.uid ? p.o : p.x;
   }
@@ -2172,39 +2209,109 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const p = (uid && profiles[uid]) || {};
     return { uid, name: p.displayName || (chatWith ? chatWith.name : "Arkadaşın"), photo: p.photo || "", status: p.status || "online" };
   }
+  function gameOther(g, uid) {
+    const p = g.players || {};
+    return g.kind === "chess" ? (p.w === uid ? p.b : p.w) : (p.x === uid ? p.o : p.x);
+  }
+  function gameIsPlayer(g, uid) {
+    const p = g.players || {};
+    return g.kind === "chess" ? (uid === p.w || uid === p.b) : (uid === p.x || uid === p.o);
+  }
+  function gameEvMs(e) {
+    if (e.createdAt && e.createdAt.toMillis) return e.createdAt.toMillis();
+    return Number(e.at) || 0;
+  }
+  function sendGameEvent(ev, arg) {
+    if (!game) return Promise.reject(new Error("Oyun açık değil."));
+    const text = "[[gm:" + game.id + ":" + ev + (arg ? ":" + arg : "") + "]]";
+    return addDoc(collection(db, "chats", game.pairId, "messages"), { from: me.uid, type: "text", text: text, createdAt: serverTimestamp() });
+  }
+  // Mesaj günlüğünü baştan oynatarak iki istemcinin de aynı durumu görmesini sağlar.
+  function gameFromEvents(evs) {
+    const sorted = evs.slice().sort((a, b) => (gameEvMs(a) - gameEvMs(b)) || String(a.id).localeCompare(String(b.id)));
+    const inv = sorted.find((e) => e.ev === "invite");
+    if (!inv) return null;
+    const kind = inv.gk || (game && game.kind) || "chess";
+    const join = sorted.find((e) => e.ev === "join" && e.from !== inv.from);
+    const g = {
+      id: inv.gid || (game && game.id), kind: kind, createdBy: inv.from,
+      players: kind === "chess" ? { w: inv.from, b: join ? join.from : null } : { x: inv.from, o: join ? join.from : null },
+      status: join ? "active" : "waiting", drawOffer: null, winner: null, reason: null,
+      fen: null, lastMove: null, cells: [null, null, null, null, null, null, null, null, null],
+      turn: "x", line: null, evs: sorted
+    };
+    if (kind === "chess") {
+      const c = new Chess();
+      let expect = "w";
+      sorted.forEach((e) => {
+        if (e.ev !== "move" || g.status !== "active" || !e.data) return;
+        const side = g.players.w === e.from ? "w" : g.players.b === e.from ? "b" : null;
+        if (!side || side !== expect) return;
+        try {
+          const mv = c.move({ from: e.data.from, to: e.data.to, promotion: e.data.promotion || "q" });
+          if (!mv) return;
+          g.lastMove = { from: mv.from, to: mv.to };
+          expect = c.turn();
+          if (c.in_checkmate()) { g.status = "ended"; g.reason = "mate"; g.winner = e.from; }
+          else if (c.in_stalemate()) { g.status = "ended"; g.reason = "stalemate"; }
+          else if (c.insufficient_material()) { g.status = "ended"; g.reason = "draw"; }
+        } catch (err) {}
+      });
+      g.fen = c.fen();
+    } else {
+      let expect = "x";
+      sorted.forEach((e) => {
+        if (e.ev !== "move" || g.status !== "active" || !e.data || !Number.isInteger(e.data.i)) return;
+        const i = e.data.i;
+        const side = g.players.x === e.from ? "x" : g.players.o === e.from ? "o" : null;
+        if (!side || side !== expect || i < 0 || i > 8 || g.cells[i]) return;
+        g.cells[i] = side;
+        expect = side === "x" ? "o" : "x";
+        const win = XOX_LINES.find((ln) => g.cells[ln[0]] && g.cells[ln[0]] === g.cells[ln[1]] && g.cells[ln[1]] === g.cells[ln[2]]);
+        if (win) { g.status = "ended"; g.reason = "win"; g.winner = e.from; g.line = win; }
+        else if (g.cells.every(Boolean)) { g.status = "ended"; g.reason = "draw"; }
+      });
+      g.turn = expect;
+    }
+    sorted.forEach((e) => {
+      if (!gameIsPlayer(g, e.from)) return;
+      if (e.ev === "cancel") {
+        if (g.status === "waiting" && e.from === inv.from) { g.status = "ended"; g.reason = "cancel"; }
+      } else if (e.ev === "resign") {
+        if (g.status === "active") { g.status = "ended"; g.reason = "resign"; g.winner = gameOther(g, e.from); }
+      } else if (e.ev === "draw") {
+        if (g.status === "active") g.drawOffer = e.from;
+      } else if (e.ev === "draw-no") {
+        if (g.status === "active" && g.drawOffer && g.drawOffer !== e.from) g.drawOffer = null;
+      } else if (e.ev === "draw-ok") {
+        if (g.status === "active" && g.drawOffer && g.drawOffer !== e.from) { g.status = "ended"; g.reason = "draw"; g.drawOffer = null; }
+      } else if (e.ev === "move") {
+        if (g.status === "active") g.drawOffer = null;
+      }
+    });
+    return g;
+  }
   async function startGame(kind) {
     if (!chatWith || !chatFriend) return;
     if (kind === "chess") { try { await loadChess(); } catch (e) { showBanner(e.message); return; } }
     const pairId = chatWith.pairId;
     const gid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const base = { kind, status: "waiting", createdBy: me.uid, players: {}, drawOffer: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    if (kind === "chess") {
-      base.players = { w: me.uid, b: null };
-      base.fen = new Chess().fen();
-      base.lastMove = null;
-    } else {
-      base.players = { x: me.uid, o: null };
-      base.cells = [null, null, null, null, null, null, null, null, null];
-      base.turn = "x"; base.winner = null; base.line = null;
-    }
     try {
-      await setDoc(doc(db, "chats", pairId, "games", gid), base);
-      await addDoc(collection(db, "chats", pairId, "messages"), { from: me.uid, type: "text", text: "[[game:" + kind + ":" + gid + "]]", createdAt: serverTimestamp() });
+      // Davet, sohbet mesajı olarak gider: mevcut mesaj izinleri yeterli olur.
+      await addDoc(collection(db, "chats", pairId, "messages"), {
+        from: me.uid, type: "text", text: "[[game:" + kind + ":" + gid + "]]", createdAt: serverTimestamp()
+      });
       openGame(pairId, gid, kind);
     } catch (e) { showBanner("Oyun başlatılamadı. " + gameErr(e)); }
   }
   async function joinGame(pairId, id, kind) {
     try {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "chats", pairId, "games", id);
-        const s = await tx.get(ref);
-        if (!s.exists()) throw new Error("Oyun bulunamadı.");
-        const g = s.data();
-        if (myGameSide(g)) return;
-        if (g.status !== "waiting") throw new Error("Bu oyun artık oynanamıyor.");
-        const upd = { status: "active", updatedAt: serverTimestamp(), players: Object.assign({}, g.players || {}, g.kind === "chess" ? { b: me.uid } : { o: me.uid }) };
-        tx.update(ref, upd);
-      });
+      const joined = messages.some((m) => { const ge = gameEventMsg(m); return ge && ge.id === id && ge.ev === "join" && m.from === me.uid; });
+      if (!joined) {
+        await addDoc(collection(db, "chats", pairId, "messages"), {
+          from: me.uid, type: "text", text: "[[gm:" + id + ":join]]", createdAt: serverTimestamp()
+        });
+      }
       openGame(pairId, id, kind);
     } catch (e) { showBanner(gameErr(e)); }
   }
@@ -2213,11 +2320,16 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const seq = gameSeq;
     if (kind === "chess") { try { await loadChess(); } catch (e) { showBanner(e.message); return; } if (seq !== gameSeq) return; }
     const shell = el("div"); shell.id = "gm"; document.body.append(shell);
-    game = { pairId, id, kind, unsub: null, cur: null, sel: null, chess: null };
-    game.unsub = onSnapshot(doc(db, "chats", pairId, "games", id), (snap) => {
+    game = { pairId, id, kind, unsub: null, cur: null, sel: null, chess: null, evs: [] };
+    const gq = query(collection(db, "chats", pairId, "messages"), orderBy("createdAt"), limitToLast(400));
+    game.unsub = onSnapshot(gq, (snap) => {
       if (!game) return;
-      if (!snap.exists()) { showBanner("Oyun bulunamadı."); closeGame(); return; }
-      renderGame(snap.data());
+      const evs = snap.docs.map((d) => gameEventFromMsg({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))
+        .filter((e) => e && e.gid === id);
+      game.evs = evs;
+      const g = gameFromEvents(evs);
+      if (!g) { renderGameLoading(); return; }
+      renderGame(g);
     }, (e) => showBanner("Oyun yüklenemedi. " + gameErr(e), true));
   }
   function closeGame() {
@@ -2316,92 +2428,61 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     if (p && p.color === side) { game.sel = sq; renderGame(g); }
   }
   async function chessMove(from, to, promotion) {
-    if (!game) return;
-    const { pairId, id } = game;
+    if (!game || !game.cur) return;
+    const g = game.cur, side = myGameSide(g);
     try {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "chats", pairId, "games", id);
-        const s = await tx.get(ref);
-        if (!s.exists()) throw new Error("Oyun bulunamadı.");
-        const g = s.data();
-        if (g.kind !== "chess" || g.status !== "active") throw new Error("Oyun aktif değil.");
-        const side = myGameSide(g);
-        if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
-        const c = new Chess(g.fen);
-        if (c.turn() !== side) throw new Error("Sıra sende değil.");
-        const mv = c.move({ from, to, promotion: promotion || "q" });
-        if (!mv) throw new Error("Geçersiz hamle.");
-        const upd = { fen: c.fen(), lastMove: { from, to }, drawOffer: null, updatedAt: serverTimestamp() };
-        if (c.in_checkmate()) { upd.status = "ended"; upd.winner = me.uid; upd.reason = "mate"; }
-        else if (c.in_stalemate()) { upd.status = "ended"; upd.reason = "stalemate"; upd.winner = null; }
-        else if (c.insufficient_material()) { upd.status = "ended"; upd.reason = "draw"; upd.winner = null; }
-        tx.update(ref, upd);
-      });
-    } catch (e) { showBanner(gameErr(e)); }
+      if (g.status !== "active") throw new Error("Oyun aktif değil.");
+      if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
+      const c = new Chess(g.fen);
+      if (c.turn() !== side) throw new Error("Sıra sende değil.");
+      const mv = c.move({ from, to, promotion: promotion || "q" });
+      if (!mv) throw new Error("Geçersiz hamle.");
+      game.sel = null;
+      renderGame(g);
+      await sendGameEvent("move", mv.from + mv.to + (mv.promotion || "q"));
+    } catch (e) {
+      game.sel = null;
+      showBanner(gameErr(e));
+      if (game && game.cur) renderGame(game.cur);
+    }
   }
   async function xoxMove(i) {
-    if (!game) return;
-    const { pairId, id } = game;
+    if (!game || !game.cur) return;
+    const g = game.cur, side = myGameSide(g);
     try {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "chats", pairId, "games", id);
-        const s = await tx.get(ref);
-        if (!s.exists()) throw new Error("Oyun bulunamadı.");
-        const g = s.data();
-        if (g.kind !== "xox" || g.status !== "active") throw new Error("Oyun aktif değil.");
-        const side = myGameSide(g);
-        if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
-        if (g.turn !== side) throw new Error("Sıra sende değil.");
-        const cells = (g.cells || []).slice();
-        if (cells[i]) throw new Error("Bu kare dolu.");
-        cells[i] = side;
-        const win = XOX_LINES.find((ln) => cells[ln[0]] && cells[ln[0]] === cells[ln[1]] && cells[ln[1]] === cells[ln[2]]);
-        const upd = { cells, turn: side === "x" ? "o" : "x", drawOffer: null, updatedAt: serverTimestamp() };
-        if (win) { upd.status = "ended"; upd.winner = me.uid; upd.reason = "win"; upd.line = win; }
-        else if (cells.every(Boolean)) { upd.status = "ended"; upd.reason = "draw"; upd.winner = null; }
-        tx.update(ref, upd);
-      });
-    } catch (e) { showBanner(gameErr(e)); }
-  }
-  async function gameUpdate(fn, okMsg) {
-    if (!game) return;
-    const { pairId, id } = game;
-    try {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "chats", pairId, "games", id);
-        const s = await tx.get(ref);
-        if (!s.exists()) throw new Error("Oyun bulunamadı.");
-        fn(s.data(), (upd) => tx.update(ref, upd));
-      });
-      if (okMsg) showBanner(okMsg);
+      if (g.status !== "active") throw new Error("Oyun aktif değil.");
+      if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
+      if (g.turn !== side) throw new Error("Sıra sende değil.");
+      if (g.cells && g.cells[i]) throw new Error("Bu kare dolu.");
+      await sendGameEvent("move", String(i));
     } catch (e) { showBanner(gameErr(e)); }
   }
   function offerDraw() {
-    gameUpdate((g, upd) => {
-      if (g.status !== "active") throw new Error("Oyun aktif değil.");
-      if (g.drawOffer === me.uid) return;
-      upd({ drawOffer: me.uid, updatedAt: serverTimestamp() });
-    }, "Beraberlik teklifi gönderildi.");
+    if (!game || !game.cur || game.cur.status !== "active" || game.cur.drawOffer === me.uid) return;
+    sendGameEvent("draw").then(() => showBanner("Beraberlik teklifi gönderildi.")).catch((e) => showBanner(gameErr(e)));
   }
   function answerDraw(ok) {
-    gameUpdate((g, upd) => {
-      if (g.status !== "active" || !g.drawOffer || g.drawOffer === me.uid) return;
-      upd(ok
-        ? { status: "ended", reason: "draw", winner: null, drawOffer: null, updatedAt: serverTimestamp() }
-        : { drawOffer: null, updatedAt: serverTimestamp() });
-    }, ok ? "Beraberlik kabul edildi." : "Beraberlik reddedildi.");
+    if (!game || !game.cur || game.cur.status !== "active") return;
+    sendGameEvent(ok ? "draw-ok" : "draw-no").then(() => showBanner(ok ? "Beraberlik kabul edildi." : "Beraberlik reddedildi.")).catch((e) => showBanner(gameErr(e)));
   }
   function resignGame() {
-    gameUpdate((g, upd) => {
-      if (g.status !== "active") return;
-      upd({ status: "ended", reason: "resign", winner: oppUid(g), drawOffer: null, updatedAt: serverTimestamp() });
-    }, "Oyunu bıraktın.");
+    if (!game || !game.cur || game.cur.status !== "active") return;
+    sendGameEvent("resign").then(() => showBanner("Oyunu bıraktın.")).catch((e) => showBanner(gameErr(e)));
   }
   function cancelGame() {
-    gameUpdate((g, upd) => {
-      if (g.status !== "waiting" || g.createdBy !== me.uid) return;
-      upd({ status: "ended", reason: "cancel", updatedAt: serverTimestamp() });
-    }, "Davet iptal edildi.");
+    if (!game || !game.cur || game.cur.status !== "waiting" || game.cur.createdBy !== me.uid) return;
+    sendGameEvent("cancel").then(() => showBanner("Davet iptal edildi.")).catch((e) => showBanner(gameErr(e)));
+  }
+  function renderGameLoading() {
+    if (!game) return;
+    const root = $("gm"); if (!root) return;
+    root.replaceChildren();
+    const top = el("div", "gm-top");
+    const ti = el("div"); ti.append(el("b", null, GAME_NAME[game.kind] || "Oyun"), el("span", null, "Yükleniyor..."));
+    top.append(ti);
+    const x = el("button", "gm-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Kapat"); x.onclick = closeGame;
+    top.append(x);
+    root.append(top, el("div", "gm-status", "Oyun yükleniyor..."));
   }
   function renderGame(g) {
     if (!game) return;
