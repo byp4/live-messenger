@@ -549,6 +549,7 @@ html.themed .cw-title { background: linear-gradient(180deg, var(--ac-l) 0%, var(
 html.themed .cw-toolbar { background: linear-gradient(180deg, #fff 0%, var(--ac-l) 55%, var(--ac-m) 100%); border-bottom-color: var(--ac-d); }
 html.themed .cw-head { background: linear-gradient(180deg, var(--wl-accent) 0%, var(--ac-m) 55%, var(--ac-l) 100%); border-bottom: 2px solid var(--ac-d); }
 html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(--wl-accent) 50%, var(--ac-d) 51%, var(--wl-accent) 100%); color: #14283c; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.cw-msgs .cw-line, .cw-msgs .cw-sys, .cw-msgs .cw-img, .cw-msgs .cw-audio { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 </style>
 </head>
 <body>
@@ -663,6 +664,8 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     <div class="tb-menu hidden" id="tbMenuList">
       <button id="blockBtn" type="button">Engelle</button>
       <button id="removeBtn" type="button">Arkadaşlıktan çıkar</button>
+      <button id="clearBtn" type="button">Geçmişi temizle</button>
+      <button id="delChatBtn" type="button">Sohbeti sil</button>
     </div>
   </div>
   <p class="banner hidden" id="chatBanner" role="alert"></p>
@@ -1732,15 +1735,56 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   // Sohbet kaydı: "Ad diyor ki:" + maddeli satırlar (Windows Live Messenger gibi)
   function validPhoto(x) { return typeof x === "string" && x.length < 450000 && PHOTO_RE.test(x); }
 
+  // ---- Sohbet silme / geçmişi temizleme ----
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+  const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const msgMs = (m) => (m.createdAt && m.createdAt.toMillis ? m.createdAt.toMillis() : Infinity);
+  function clearHistory(pid) {
+    const ts = messages.map(msgMs).filter(isFinite);
+    const c = lsGet("lm_clear"); c[pid] = ts.length ? Math.max(...ts) : Date.now(); lsPut("lm_clear", c);
+    const h = lsGet("lm_hide"); delete h[pid]; lsPut("lm_hide", h);
+  }
+  function hideMsg(pid, id) { const h = lsGet("lm_hide"); (h[pid] = h[pid] || []).push(id); lsPut("lm_hide", h); }
+  function attachMsg(node, m) {
+    if (node._mm) return; node._mm = true; const id = m.id; let tm = null;
+    node.addEventListener("touchstart", () => { tm = setTimeout(() => { tm = null; node._lp = true; openMsgMenu(id); }, 600); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => clearTimeout(tm), { passive: true }));
+    node.addEventListener("contextmenu", (e) => { e.preventDefault(); openMsgMenu(id); });
+    node.addEventListener("click", (e) => { if (node._lp) { node._lp = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+  function openMsgMenu(id) {
+    const m = messages.find((q) => q.id === id); if (!m || !chatWith) return;
+    const pid = chatWith.pairId, mine = m.from === me.uid, items = [];
+    if (m.type === "text" && m.text && !winkId(m) && !callKind(m)) items.push({ label: "Metni kopyala", fn: () => { try { navigator.clipboard.writeText(m.text); showBanner("Kopyalandı."); } catch (e) {} } });
+    items.push({ label: "Benden sil", fn: () => { hideMsg(pid, id); renderMessages(); } });
+    if (mine) items.push({ label: "Herkesten sil", fn: () => openMenu("Herkesten silinsin mi?", [{ label: "Evet, herkesten sil", fn: async () => {
+      try { await deleteDoc(doc(db, "chats", pid, "messages", id)); }
+      catch (e) { hideMsg(pid, id); renderMessages(); showBanner("Herkesten silme izni yok, mesaj sadece senden gizlendi."); }
+    } }]) });
+    openMenu("Mesaj", items);
+  }
+  async function deleteChat() {
+    if (!chatWith) return;
+    const pid = chatWith.pairId, mine = messages.filter((m) => m.from === me.uid); let fail = 0;
+    clearHistory(pid);
+    await Promise.all(mine.map((m) => deleteDoc(doc(db, "chats", pid, "messages", m.id)).catch(() => { fail++; })));
+    $("chatBack").click();
+    showBanner(fail ? "Sohbet silindi. Gönderdiğin bazı mesajlar karşı tarafta kalmış olabilir." : "Sohbet silindi.");
+  }
+  $("clearBtn").onclick = () => { if (chatWith) openMenu("Geçmiş temizlensin mi?", [{ label: "Evet, bu cihazda temizle", fn: () => { clearHistory(chatWith.pairId); renderMessages(); showBanner("Sohbet geçmişi temizlendi."); } }]); };
+  $("delChatBtn").onclick = () => { if (chatWith) openMenu("Sohbet silinsin mi?", [{ label: "Evet, sohbeti sil", fn: deleteChat }]); };
+
   function renderMessages() {
     if (!chatWith) return;
     const box = $("chatMsgs");
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
     box.replaceChildren();
     const myName = me.displayName || me.email;
-    if (!messages.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
+    const cAt = lsGet("lm_clear")[chatWith.pairId] || 0, hid = new Set(lsGet("lm_hide")[chatWith.pairId] || []);
+    const vis = messages.filter((m) => !hid.has(m.id) && msgMs(m) > cAt);
+    if (!vis.length) box.append(el("div", "chat-empty", "Sohbeti başlatmak için bir mesaj yaz."));
     let lastFrom = null, lastKind = null, lastIncoming = null;
-    messages.forEach((m) => {
+    vis.forEach((m) => {
       const mine = m.from === me.uid;
       const t = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
       if (!mine) lastIncoming = t;
@@ -1749,7 +1793,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         const sys = el("div", "cw-sys");
         const nm = chatWith.name;
         sys.append(el("span", null, ck === "video" ? (mine ? "Görüntülü arama isteği gönderdin." : nm + " seni görüntülü aradı.") : ck === "end" ? "Arama sona erdi." : ck === "yes" ? (mine ? "Aramayı kabul ettin." : nm + " aramayı kabul etti.") : (mine ? "Aramayı reddettin." : nm + " aramayı reddetti.")));
-        box.append(sys);
+        attachMsg(sys, m); box.append(sys);
         return;
       }
       const wk = winkId(m);
@@ -1757,13 +1801,13 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         const sys = el("div", "cw-sys");
         const lnk = el("button", "linkbtn", "Tekrar oynat"); lnk.type = "button"; lnk.onclick = () => playWink(wk);
         sys.append(el("span", null, (mine ? "Göz kırpma gönderdin: " : chatWith.name + " sana göz kırpma gönderdi: ") + WINKS[wk].n), lnk);
-        box.append(sys);
+        attachMsg(sys, m); box.append(sys);
         return;
       }
       if (m.type === "nudge") {
         const sys = el("div", "cw-sys");
         sys.append(nudgeIcon(), el("span", null, mine ? "Titreşim gönderdin!" : chatWith.name + " sana titreşim gönderdi!"));
-        box.append(sys);
+        attachMsg(sys, m); box.append(sys);
         return;   // aynı kişi devam ederse başlık tekrar yazılmaz
       }
       const kind = m.type === "text" ? "says" : "sends";
@@ -1777,15 +1821,15 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
           { const stick = forceScroll || nearBottom; img.addEventListener("load", () => { if (stick) box.scrollTop = box.scrollHeight; }); }
           img.src = m.img; img.alt = "Resim";
           img.onclick = () => { $("imgBig").src = m.img; $("imgDlg").showModal(); };
-          box.append(img);
+          attachMsg(img, m); box.append(img);
         } else box.append(el("div", "cw-line", "(resim gösterilemiyor)"));
       } else if (m.type === "audio") {
-        box.append(audioCard(m));
+        { const c = audioCard(m); attachMsg(c, m); box.append(c); }
       } else {
         const line = el("div", "cw-line");
         line.append(richText(m.text || ""));
         if (m.style) applyStyleTo(line, m.style);
-        box.append(line);
+        attachMsg(line, m); box.append(line);
       }
     });
     if (lastIncoming) {
