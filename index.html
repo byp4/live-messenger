@@ -535,6 +535,20 @@
 .set-note { margin: 0; font-size: 12.5px; color: #667; }
 .swatches { display: flex; gap: 8px; } .sw { width: 28px; height: 28px; border-radius: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px #7a8fa3; cursor: pointer; padding: 0; }
 .sw.on { box-shadow: 0 0 0 2px #1f5b9e; }
+
+/* ---------- v14: tema rengi tüm arayüze uygulanır ---------- */
+:root { --ac-l: color-mix(in srgb, var(--wl-accent) 18%, #fff); --ac-m: color-mix(in srgb, var(--wl-accent) 55%, #fff); --ac-d: color-mix(in srgb, var(--wl-accent) 72%, #000); --ac-dd: color-mix(in srgb, var(--wl-accent) 48%, #000); }
+html.themed #mainScreen { background: linear-gradient(135deg, var(--ac-d) 0%, var(--ac-dd) 100%); }
+html.themed .aero { background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08) 40%), linear-gradient(180deg, var(--ac-m), var(--ac-d)); }
+html.themed .a-client { border-color: var(--ac-dd); }
+html.themed .hd { background: linear-gradient(180deg, var(--wl-accent) 0%, var(--ac-m) 55%, var(--ac-l) 100%); }
+html.themed .hd .tree g { fill: var(--ac-d); }
+html.themed .hd .tree path { stroke: var(--ac-dd); }
+html.themed #chatScreen { background: linear-gradient(180deg, var(--ac-m) 0%, var(--ac-l) 100%); }
+html.themed .cw-title { background: linear-gradient(180deg, var(--ac-l) 0%, var(--ac-m) 48%, var(--wl-accent) 52%, var(--ac-m) 100%); border-bottom-color: var(--ac-d); }
+html.themed .cw-toolbar { background: linear-gradient(180deg, #fff 0%, var(--ac-l) 55%, var(--ac-m) 100%); border-bottom-color: var(--ac-d); }
+html.themed .cw-head { background: linear-gradient(180deg, var(--wl-accent) 0%, var(--ac-m) 55%, var(--ac-l) 100%); border-bottom: 2px solid var(--ac-d); }
+html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(--wl-accent) 50%, var(--ac-d) 51%, var(--wl-accent) 100%); color: #14283c; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
 </style>
 </head>
 <body>
@@ -614,7 +628,7 @@
       <div class="sb">
         <div class="sb-box"><input id="searchInput" type="search" placeholder="Kişi ara..." autocomplete="off"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#8b8f94" stroke-width="2"><circle cx="8" cy="8" r="5.500"/><path d="M12 12l5 5"/></svg></div>
         <button class="wl-ib" id="addBtn" type="button" aria-label="Arkadaş ekle"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="8" r="3.600" fill="#7fc3e8" stroke="#2c78a8"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6z" fill="#7fc3e8" stroke="#2c78a8"/><path d="M19 4v8M15 8h8" stroke="#3fae49" stroke-width="3"/></svg><small>&#9662;</small></button>
-        <button class="wl-ib" type="button" aria-label="Uygulamalar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2l9 4v6c0 5-4 8-9 10-5-2-9-5-9-10V6z" fill="#f0a02a" stroke="#2c5fa0"/><path d="M12 2l9 4v6c0 5-4 8-9 10z" fill="#2d7bd0" opacity=".8"/></svg></button>
+        <button class="wl-ib" id="setBtn" type="button" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8.200" fill="none" stroke="#5a7ea3" stroke-width="3.200" stroke-dasharray="3.220 3.220"/><circle cx="12" cy="12" r="6.400" fill="#7fa6cc" stroke="#4a6f94"/><circle cx="12" cy="12" r="2.600" fill="#fff" stroke="#4a6f94"/></svg></button>
         <button class="wl-ib" id="viewBtn" type="button" aria-label="Görünüm"><svg viewBox="0 0 24 24" width="22" height="22" fill="#5a7ea3"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></button>
         <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="15" height="18" fill="#fff" stroke="#5a7ea3"/><path d="M7 8h9M7 12h9M7 16h6" stroke="#5a7ea3" stroke-width="1.500"/></svg><small>&#9662;</small></button>
       </div>
@@ -1450,10 +1464,10 @@
   }
   // ---- Liste çizimi (Windows Live Messenger tarzı) ----
   // ---- Ayarlar, gruplar, menüler ----
-  const DEF = { view: "compact", sounds: true, signin: true, offline: true, accent: "#8fd0ee", sort: "status" };
+  const DEF = { view: "compact", sounds: true, signin: true, offline: true, accent: "", sort: "status" };
   function getSet() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem("lm_settings") || "{}")); } catch (e) { return Object.assign({}, DEF); } }
   function putSet(patch) { const v = Object.assign(getSet(), patch); try { localStorage.setItem("lm_settings", JSON.stringify(v)); } catch (e) {} return v; }
-  function applyAccent() { document.documentElement.style.setProperty("--wl-accent", getSet().accent); }
+  function applyAccent() { const a = getSet().accent, r = document.documentElement; if (a) { r.style.setProperty("--wl-accent", a); r.classList.add("themed"); } else { r.style.removeProperty("--wl-accent"); r.classList.remove("themed"); } }
   applyAccent();
   function getGroups() { try { const g = JSON.parse(localStorage.getItem("lm_groups") || "null"); if (g && g.list && g.map) return g; } catch (e) {} return { list: [], map: {} }; }
   function saveGroups(g) { try { localStorage.setItem("lm_groups", JSON.stringify(g)); } catch (e) {} render(); }
@@ -1496,10 +1510,10 @@
   function renameGroup(g, after) { askText("Grup adı", g.name, (n) => { const q = getGroups(); const t = q.list.find((i) => i.id === g.id); if (t) t.name = n; saveGroups(q); if (after) after(); }); }
   function deleteGroup(g, after) { const q = getGroups(); q.list = q.list.filter((i) => i.id !== g.id); for (const k in q.map) if (q.map[k] === g.id) delete q.map[k]; saveGroups(q); if (after) after(); }
   function openGroupMenu(g) { openMenu(g.name, [{ label: "Yeniden adlandır", fn: () => renameGroup(g) }, { label: "Grubu sil", fn: () => deleteGroup(g) }]); }
-  const SW = ["#8fd0ee", "#a6dc8a", "#f7c56b", "#f4a6c0", "#c3a8e8", "#c9ced4"];
+  const SW = ["", "#6fb8e8", "#7fcf6a", "#f08fb5", "#b394e0", "#aeb6bf", "#e0605a"];
   function drawSwatches() {
-    const w = $("setSwatches"); w.replaceChildren(); const cur = getSet().accent;
-    SW.forEach((c) => { const b = el("button", "sw" + (c === cur ? " on" : "")); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "Tema rengi"); b.onclick = () => { putSet({ accent: c }); applyAccent(); drawSwatches(); }; w.append(b); });
+    const w = $("setSwatches"); w.replaceChildren(); const cur = getSet().accent || "";
+    SW.forEach((c) => { const b = el("button", "sw" + (c === cur ? " on" : "")); b.type = "button"; b.style.background = c || "#f7b13c"; b.title = c ? "Tema rengi" : "Varsayılan"; b.setAttribute("aria-label", c ? "Tema rengi" : "Varsayılan tema"); b.onclick = () => { putSet({ accent: c }); applyAccent(); drawSwatches(); }; w.append(b); });
   }
   function drawSetGroups() {
     const w = $("setGroups"); w.replaceChildren(); const G = getGroups();
@@ -1678,11 +1692,8 @@
   }
 
   $("searchInput").addEventListener("input", () => { searchQuery = $("searchInput").value.trim().toLocaleLowerCase("tr"); render(); });
-  $("sortBtn").onclick = () => openMenu("Menü", [
-    { label: "Ayarlar", fn: openSettings },
-    { label: "Yeni grup oluştur", fn: () => askText("Yeni grup", "", (n) => addGroup(n)) },
-    { label: sortMode === "status" ? "Ada göre sırala" : "Duruma göre sırala", fn: () => { sortMode = sortMode === "status" ? "name" : "status"; putSet({ sort: sortMode }); render(); } }
-  ]);
+  $("sortBtn").onclick = () => { sortMode = sortMode === "status" ? "name" : "status"; putSet({ sort: sortMode }); showBanner(sortMode === "name" ? "Ada göre sıralandı." : "Duruma göre sıralandı."); render(); };
+  $("setBtn").onclick = openSettings;
   $("viewBtn").onclick = () => { const v = getSet().view === "avatars" ? "compact" : "avatars"; putSet({ view: v }); showBanner(v === "avatars" ? "Avatarlar gösteriliyor." : "Avatarlar gizlendi."); render(); };
 
   // ---- Sohbet ----
