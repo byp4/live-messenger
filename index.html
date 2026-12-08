@@ -483,6 +483,44 @@
 #vcall.audio .vc-av .avatar{--sz:128px}
 #vcall.audio .vc-av b{font-size:22px;font-weight:400;text-shadow:0 1px 3px #000}
 #vcall.audio .vc-av span{font-size:14px;color:#d8e6f2}
+
+/* ---------- İki kişilik oyunlar ---------- */
+#gm{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:linear-gradient(160deg,#1d4366 0%,#0a1826 75%);color:#fff}
+.gm-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}
+.gm-top .avatar{--sz:42px}
+.gm-top b{display:block;font-size:15px;font-weight:600}
+.gm-top span{display:block;font-size:12px;color:#cfe2f2}
+.gm-x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0}
+.gm-status{text-align:center;padding:2px 16px 8px}
+.gm-status b{display:block;font-size:16px;font-weight:600}
+.gm-status span{display:block;font-size:12px;color:#bcd6e8;margin-top:2px}
+.gm-body{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 8px;min-height:0;overflow:auto}
+.gm-hint{padding:24px 16px;text-align:center;color:#cfe2f2;font-size:14px}
+.gm-chess{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,calc(100vh - 250px),430px);aspect-ratio:1;border:3px solid #0a2a44;border-radius:5px;box-shadow:0 10px 26px rgba(0,0,0,.55);overflow:hidden;touch-action:manipulation}
+.gm-sq{position:relative;display:grid;place-items:center;font-size:min(9.6vw,38px);line-height:1;user-select:none;-webkit-user-select:none;cursor:pointer}
+.gm-sq.l{background:#e6eef7}
+.gm-sq.d{background:#8db2d2}
+.gm-sq .pc{pointer-events:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+.gm-sq .pc.w{color:#fff;text-shadow:0 0 1px #17324c,0 1px 2px #17324c,1px 0 1px #17324c,-1px 0 1px #17324c,0 -1px 1px #17324c}
+.gm-sq .pc.b{color:#16283a;text-shadow:0 1px 1px rgba(255,255,255,.35)}
+.gm-sq.sel{box-shadow:inset 0 0 0 3px #ffce3a}
+.gm-sq.last{box-shadow:inset 0 0 0 3px rgba(64,140,205,.85)}
+.gm-sq.mv::after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:rgba(20,70,115,.5)}
+.gm-sq.cap::after{content:"";position:absolute;inset:6%;border:3px solid rgba(190,50,35,.8);border-radius:50%}
+.gm-sq.chk{background:#e8a595}
+.gm-xox{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(84vw,320px);aspect-ratio:1}
+.gm-cell{display:grid;place-items:center;background:#e6eef7;border:2px solid #7fa3c2;border-radius:8px;font-size:min(22vw,86px);font-weight:700;line-height:1;color:#16283a;user-select:none;-webkit-user-select:none}
+.gm-cell.x{color:#c8402b}
+.gm-cell.o{color:#2f78c0}
+.gm-cell.play{cursor:pointer}
+.gm-cell.play:active{filter:brightness(.94)}
+.gm-cell.win{background:#c9e6a8;box-shadow:inset 0 0 0 3px #4a9a3a}
+.gm-offer{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:8px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:8px;font-size:13px}
+.gm-offer span{flex:1}
+.gm-offer .wl-btn2{padding:4px 10px;min-width:0}
+.gm-bar{display:flex;gap:8px;justify-content:center;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.gm-bar .wl-btn2{min-width:104px}
+.wl-btn2:disabled{opacity:.55;cursor:default}
 .wmp{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;width:min(100%,260px);min-width:210px}
 .wmp audio{display:none}
 .wmp-btn{width:34px;height:34px;border-radius:50%;border:1px solid #1f5b9e;display:grid;place-items:center;padding:0;cursor:pointer;background:linear-gradient(180deg,#7bb8ee 0%,#2d7bd0 50%,#1f68b8 52%,#3f8fdc 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
@@ -660,7 +698,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       <button class="cw-tb" id="tbPhotos" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="13" rx="1" fill="#e8f3fb" stroke="#2f6fb0"/><circle cx="7" cy="8" r="1.700" fill="#f2a31f"/><path d="M3 15l4-4 3 3 3-4 4 5z" fill="#4aa04a"/></svg>Fotoğraflar</button>
       <button class="cw-tb" id="tbFiles" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="6" r="2.700" fill="#4f9fda"/><path d="M1.500 15c0-3.200 2-4.700 5.500-4.700s5.500 1.500 5.500 4.700z" fill="#4f9fda"/><circle cx="13.500" cy="7" r="2.300" fill="#8cc4ea"/><path d="M12 15c0-2.600 1.500-4 4-4s3 1.400 3 4z" fill="#8cc4ea"/></svg>Dosyalar</button>
       <button class="cw-tb" id="tbVideo" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="8" r="5.800" fill="#d7e6f3" stroke="#3b6ea3"/><circle cx="10" cy="8" r="2.500" fill="#2b4f7a"/><path d="M5 17h10" stroke="#3b6ea3" stroke-width="2.200"/></svg>Görüntülü</button>
-      <button class="cw-tb" id="tbCall" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 9c0-1.500 3.500-3.500 7.500-3.500S17.500 7.500 17.500 9v2.200l-3.500 1.100v-2.300c-2.300-1-5.700-1-8 0v2.300L2.500 11.200z" fill="#6a7f94" stroke="#43566b" stroke-width=".8"/></svg>Arama</button>
       <button class="cw-tb" id="tbGames" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="11" height="15" rx="1.500" fill="#fff" stroke="#555"/><path d="M9.500 5.500c-2 2-3 3-3 4.200a1.600 1.600 0 003 .6c0 1-.4 1.700-1 2.100h2c-.6-.4-1-1.100-1-2.100a1.600 1.600 0 003-.6c0-1.200-1-2.200-3-4.200z" fill="#222"/></svg>Oyunlar</button>
     </div>
     <span class="tb-chev" aria-hidden="true">&#9656;</span>
@@ -859,7 +896,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limit, limitToLast, addDoc, onSnapshot, serverTimestamp }
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, limit, limitToLast, addDoc, onSnapshot, serverTimestamp, runTransaction }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getDatabase, ref, onValue, set, onDisconnect, serverTimestamp as rtTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -1761,7 +1798,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   function openMsgMenu(id) {
     const m = messages.find((q) => q.id === id); if (!m || !chatWith) return;
     const pid = chatWith.pairId, mine = m.from === me.uid, items = [];
-    if (m.type === "text" && m.text && !winkId(m) && !callKind(m)) items.push({ label: "Metni kopyala", fn: () => { try { navigator.clipboard.writeText(m.text); showBanner("Kopyalandı."); } catch (e) {} } });
+    if (m.type === "text" && m.text && !winkId(m) && !callKind(m) && !gameInvite(m)) items.push({ label: "Metni kopyala", fn: () => { try { navigator.clipboard.writeText(m.text); showBanner("Kopyalandı."); } catch (e) {} } });
     items.push({ label: "Benden sil", fn: () => { hideMsg(pid, id); renderMessages(); } });
     if (mine) items.push({ label: "Herkesten sil", fn: () => openMenu("Herkesten silinsin mi?", [{ label: "Evet, herkesten sil", fn: async () => {
       try { await deleteDoc(doc(db, "chats", pid, "messages", id)); }
@@ -1804,6 +1841,17 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         else if (ck === "yes") ctext = mine ? "Aramayı kabul ettin." : nm + " aramayı kabul etti.";
         else ctext = mine ? "Aramayı reddettin." : nm + " aramayı reddetti.";
         sys.append(el("span", null, ctext));
+        attachMsg(sys, m); box.append(sys);
+        return;
+      }
+      const gi = gameInvite(m);
+      if (gi) {
+        const sys = el("div", "cw-sys");
+        const label = GAME_NAME[gi.kind] || "Oyun";
+        const btn = el("button", "linkbtn", mine ? "Oyunu aç" : "Katıl");
+        btn.type = "button";
+        btn.onclick = () => { if (!chatWith) return; if (mine) openGame(chatWith.pairId, gi.id, gi.kind); else joinGame(chatWith.pairId, gi.id, gi.kind); };
+        sys.append(el("span", null, mine ? label + " daveti gönderdin." : chatWith.name + " seni " + label + " oynamaya davet etti."), btn);
         attachMsg(sys, m); box.append(sys);
         return;
       }
@@ -1881,6 +1929,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
 
   function closeChat(viaPop) {
     if (!chatWith) return;
+    closeGame();
     if (!viaPop && history.state && history.state.chat) { history.back(); return; }
     if (chatUnsub) { chatUnsub(); chatUnsub = null; }
     stopTyping();
@@ -1890,13 +1939,18 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     $("emoPanel").classList.add("hidden");
     if (me) $("mainScreen").classList.remove("hidden");
   }
-  window.addEventListener("popstate", () => { if (chatWith) closeChat(true); });
+  window.addEventListener("popstate", () => { if (game) { closeGame(); if (chatWith) history.pushState({ chat: 1 }, ""); return; } if (chatWith) closeChat(true); });
   $("chatBack").onclick = () => closeChat();
   $("tbPhotos").onclick = () => $("imgBtn").click();
   $("tbFiles").onclick = () => $("audioBtn").click();
   $("tbVideo").onclick = () => $("callBtn").click();
-  $("tbCall").onclick = () => $("voiceBtn").click();
-  $("tbGames").onclick = () => showBanner("Oyunlar yakında eklenecek.");
+  $("tbGames").onclick = () => {
+    if (!chatWith) return;
+    openMenu("Oyunlar", [
+      { label: "Satranç (2 kişi)", fn: () => startGame("chess") },
+      { label: "XOX (2 kişi)", fn: () => startGame("xox") }
+    ]);
+  };
 
   $("tbMenu").onclick = (e) => { e.stopPropagation(); $("tbMenuList").classList.toggle("hidden"); };
   document.addEventListener("click", () => $("tbMenuList").classList.add("hidden"));
@@ -1995,6 +2049,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     if (open) showTyping("");
     { const wk = winkId(m); if (wk && open) playWink(wk); }
     { const ck = callKind(m); if (ck === "video" || ck === "audio") showIncomingCall(pairId, friendId, callId(m), ck); else if (ck === "end") { stopRing(); closeVC(false); showBanner("Arama sona erdi."); } else if (ck) { stopRing(); if (ck === "no") closeVC(false); else vcStatus("Bağlanıyor..."); const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + (ck === "yes" ? " aramayı kabul etti." : " aramayı reddetti.")); } }
+    { const gi = gameInvite(m); if (gi && !open) { const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + " seni " + (GAME_NAME[gi.kind] || "oyun") + " oynamaya davet etti."); } }
     if (m.type === "nudge") { if ($("meStatus").value !== "busy") { if (open) shakeScreen(); else playNudge(); } }
     else playMessage();
     if (!open) { unread[friendId] = (unread[friendId] || 0) + 1; render(); }
@@ -2076,6 +2131,321 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("nowBtn").onclick = () => { $("nowInput").value = myNow; $("nowDlg").showModal(); };
   $("nowForm").addEventListener("submit", async (ev) => { ev.preventDefault(); const v = $("nowInput").value.trim(); const y = await ytNow(v); saveNow((y || v).slice(0, 80)); });
 
+
+  // ---- İki kişilik oyunlar: satranç ve XOX (oyun durumu sohbetin alt koleksiyonunda) ----
+  const GAME_RE = /^\[\[game:(chess|xox):([\w-]+)\]\]$/;
+  const GAME_NAME = { chess: "Satranç", xox: "XOX" };
+  const XOX_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let game = null;   // açık oyun: { pairId, id, kind, unsub, cur, sel, chess }
+  let gameSeq = 0;   // açma/kapama yarışlarını önlemek için
+  function gameInvite(m) {
+    const x = m && m.type === "text" && GAME_RE.exec(m.text || "");
+    return x ? { kind: x[1], id: x[2] } : null;
+  }
+  function gameErr(e) {
+    if (!e) return "İşlem yapılamadı.";
+    if (e.code) return errText(e);
+    return e.message || "İşlem yapılamadı.";
+  }
+  function loadChess() {
+    if (window.Chess) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";
+      sc.onload = () => window.Chess ? res() : rej(new Error("Satranç bileşeni yüklenemedi."));
+      sc.onerror = () => rej(new Error("Satranç bileşeni yüklenemedi. İnternet bağlantını kontrol et."));
+      document.head.append(sc);
+    });
+  }
+  function myGameSide(g) {
+    const p = g.players || {};
+    if (g.kind === "chess") return p.w === me.uid ? "w" : p.b === me.uid ? "b" : null;
+    return p.x === me.uid ? "x" : p.o === me.uid ? "o" : null;
+  }
+  function oppUid(g) {
+    const p = g.players || {};
+    if (g.kind === "chess") return p.w === me.uid ? p.b : p.w;
+    return p.x === me.uid ? p.o : p.x;
+  }
+  function oppInfo(g) {
+    const uid = oppUid(g);
+    const p = (uid && profiles[uid]) || {};
+    return { uid, name: p.displayName || (chatWith ? chatWith.name : "Arkadaşın"), photo: p.photo || "", status: p.status || "online" };
+  }
+  async function startGame(kind) {
+    if (!chatWith || !chatFriend) return;
+    if (kind === "chess") { try { await loadChess(); } catch (e) { showBanner(e.message); return; } }
+    const pairId = chatWith.pairId;
+    const gid = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const base = { kind, status: "waiting", createdBy: me.uid, players: {}, drawOffer: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+    if (kind === "chess") {
+      base.players = { w: me.uid, b: null };
+      base.fen = new Chess().fen();
+      base.lastMove = null;
+    } else {
+      base.players = { x: me.uid, o: null };
+      base.cells = [null, null, null, null, null, null, null, null, null];
+      base.turn = "x"; base.winner = null; base.line = null;
+    }
+    try {
+      await setDoc(doc(db, "chats", pairId, "games", gid), base);
+      await addDoc(collection(db, "chats", pairId, "messages"), { from: me.uid, type: "text", text: "[[game:" + kind + ":" + gid + "]]", createdAt: serverTimestamp() });
+      openGame(pairId, gid, kind);
+    } catch (e) { showBanner("Oyun başlatılamadı. " + gameErr(e)); }
+  }
+  async function joinGame(pairId, id, kind) {
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "chats", pairId, "games", id);
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error("Oyun bulunamadı.");
+        const g = s.data();
+        if (myGameSide(g)) return;
+        if (g.status !== "waiting") throw new Error("Bu oyun artık oynanamıyor.");
+        const upd = { status: "active", updatedAt: serverTimestamp(), players: Object.assign({}, g.players || {}, g.kind === "chess" ? { b: me.uid } : { o: me.uid }) };
+        tx.update(ref, upd);
+      });
+      openGame(pairId, id, kind);
+    } catch (e) { showBanner(gameErr(e)); }
+  }
+  async function openGame(pairId, id, kind) {
+    closeGame();
+    const seq = gameSeq;
+    if (kind === "chess") { try { await loadChess(); } catch (e) { showBanner(e.message); return; } if (seq !== gameSeq) return; }
+    const shell = el("div"); shell.id = "gm"; document.body.append(shell);
+    game = { pairId, id, kind, unsub: null, cur: null, sel: null, chess: null };
+    game.unsub = onSnapshot(doc(db, "chats", pairId, "games", id), (snap) => {
+      if (!game) return;
+      if (!snap.exists()) { showBanner("Oyun bulunamadı."); closeGame(); return; }
+      renderGame(snap.data());
+    }, (e) => showBanner("Oyun yüklenemedi. " + gameErr(e), true));
+  }
+  function closeGame() {
+    gameSeq++;
+    if (!game) return;
+    if (game.unsub) { try { game.unsub(); } catch (e) {} }
+    game = null;
+    const d = $("gm"); if (d) d.remove();
+  }
+  function gameStatus(g, side, name) {
+    if (g.status === "waiting") return { title: "Davet gönderildi", sub: "Arkadaşının katılması bekleniyor..." };
+    if (g.status === "ended") return gameEnded(g, name);
+    if (g.kind === "chess" && game.chess) {
+      const c = game.chess;
+      let t = side === c.turn() ? "Sıra sende" : "Sıra " + name + "'de";
+      if (c.in_check()) t += " • Şah!";
+      return { title: t, sub: side === c.turn() ? "Bir taşa, sonra gitmek istediğin kareye dokun." : "Arkadaşının hamlesi bekleniyor." };
+    }
+    return { title: g.turn === side ? "Sıra sende" : "Sıra " + name + "'de", sub: "" };
+  }
+  function gameEnded(g, name) {
+    if (g.reason === "draw" || g.reason === "stalemate") return { title: "Berabere", sub: "Oyun berabere bitti." };
+    if (g.reason === "cancel") return { title: "Davet iptal edildi", sub: "Yeni bir oyun başlatabilirsin." };
+    if (g.winner && g.winner === me.uid) return { title: "Kazandın! 🎉", sub: "Tebrikler." };
+    if (g.winner) return { title: name + " kazandı", sub: "Bir dahaki sefere!" };
+    return { title: "Oyun bitti", sub: "" };
+  }
+  function chessBoard(g, side) {
+    const wrap = el("div", "gm-board");
+    const board = el("div", "gm-chess");
+    const c = game.chess; if (!c) return el("div", "gm-hint", "Satranç yüklenemedi. Sayfayı yenileyip tekrar dene.");
+    const last = g.lastMove || {};
+    const legal = game.sel && side === c.turn() ? c.moves({ square: game.sel, verbose: true }) : [];
+    const targets = {};
+    legal.forEach((m) => { targets[m.to] = m; });
+    let checkSq = null;
+    if (c.in_check()) {
+      const tc = c.turn();
+      "abcdefgh".split("").forEach((f) => { for (let r = 1; r <= 8; r++) { const q = f + r, pp = c.get(q); if (pp && pp.type === "k" && pp.color === tc) checkSq = q; } });
+    }
+    const pt = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
+    const ranks = side === "b" ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+    const files = side === "b" ? ["h", "g", "f", "e", "d", "c", "b", "a"] : ["a", "b", "c", "d", "e", "f", "g", "h"];
+    ranks.forEach((r, ri) => files.forEach((f, fi) => {
+      const sq = f + r;
+      const d = el("div", "gm-sq " + ((ri + fi) % 2 === 0 ? "l" : "d"));
+      const p = c.get(sq);
+      if (p) d.append(el("span", "pc " + (p.color === "w" ? "w" : "b"), pt[p.type]));
+      if (last.from === sq || last.to === sq) d.classList.add("last");
+      if (game.sel === sq) d.classList.add("sel");
+      if (targets[sq]) d.classList.add(p ? "cap" : "mv");
+      if (checkSq === sq) d.classList.add("chk");
+      d.onclick = () => squareTap(sq);
+      board.append(d);
+    }));
+    wrap.append(board);
+    return wrap;
+  }
+  function xoxBoard(g, side) {
+    const wrap = el("div", "gm-xoxwrap");
+    const board = el("div", "gm-xox");
+    (g.cells || []).forEach((v, i) => {
+      const cell = el("div", "gm-cell" + (v ? " " + v : ""));
+      cell.textContent = v === "x" ? "✕" : v === "o" ? "◯" : "";
+      if (g.line && g.line.includes(i)) cell.classList.add("win");
+      if (!v && g.status === "active" && g.turn === side) { cell.classList.add("play"); cell.onclick = () => xoxMove(i); }
+      board.append(cell);
+    });
+    wrap.append(board);
+    return wrap;
+  }
+  function squareTap(sq) {
+    if (!game || !game.cur || game.cur.status !== "active" || !game.chess) return;
+    const g = game.cur, c = game.chess, side = myGameSide(g);
+    if (!side || c.turn() !== side) return;
+    const p = c.get(sq);
+    if (game.sel) {
+      if (sq === game.sel) { game.sel = null; renderGame(g); return; }
+      if (p && p.color === side) { game.sel = sq; renderGame(g); return; }
+      const can = c.moves({ square: game.sel, verbose: true }).some((m) => m.to === sq);
+      if (can) {
+        const from = game.sel, pp = c.get(from);
+        game.sel = null;
+        if (pp && pp.type === "p" && (sq[1] === "8" || sq[1] === "1")) {
+          openMenu("Terfi", [
+            { label: "Vezir", fn: () => chessMove(from, sq, "q") },
+            { label: "Kale", fn: () => chessMove(from, sq, "r") },
+            { label: "Fil", fn: () => chessMove(from, sq, "b") },
+            { label: "At", fn: () => chessMove(from, sq, "n") }
+          ]);
+        } else chessMove(from, sq);
+        return;
+      }
+      game.sel = null; renderGame(g); return;
+    }
+    if (p && p.color === side) { game.sel = sq; renderGame(g); }
+  }
+  async function chessMove(from, to, promotion) {
+    if (!game) return;
+    const { pairId, id } = game;
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "chats", pairId, "games", id);
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error("Oyun bulunamadı.");
+        const g = s.data();
+        if (g.kind !== "chess" || g.status !== "active") throw new Error("Oyun aktif değil.");
+        const side = myGameSide(g);
+        if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
+        const c = new Chess(g.fen);
+        if (c.turn() !== side) throw new Error("Sıra sende değil.");
+        const mv = c.move({ from, to, promotion: promotion || "q" });
+        if (!mv) throw new Error("Geçersiz hamle.");
+        const upd = { fen: c.fen(), lastMove: { from, to }, drawOffer: null, updatedAt: serverTimestamp() };
+        if (c.in_checkmate()) { upd.status = "ended"; upd.winner = me.uid; upd.reason = "mate"; }
+        else if (c.in_stalemate()) { upd.status = "ended"; upd.reason = "stalemate"; upd.winner = null; }
+        else if (c.insufficient_material()) { upd.status = "ended"; upd.reason = "draw"; upd.winner = null; }
+        tx.update(ref, upd);
+      });
+    } catch (e) { showBanner(gameErr(e)); }
+  }
+  async function xoxMove(i) {
+    if (!game) return;
+    const { pairId, id } = game;
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "chats", pairId, "games", id);
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error("Oyun bulunamadı.");
+        const g = s.data();
+        if (g.kind !== "xox" || g.status !== "active") throw new Error("Oyun aktif değil.");
+        const side = myGameSide(g);
+        if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
+        if (g.turn !== side) throw new Error("Sıra sende değil.");
+        const cells = (g.cells || []).slice();
+        if (cells[i]) throw new Error("Bu kare dolu.");
+        cells[i] = side;
+        const win = XOX_LINES.find((ln) => cells[ln[0]] && cells[ln[0]] === cells[ln[1]] && cells[ln[1]] === cells[ln[2]]);
+        const upd = { cells, turn: side === "x" ? "o" : "x", drawOffer: null, updatedAt: serverTimestamp() };
+        if (win) { upd.status = "ended"; upd.winner = me.uid; upd.reason = "win"; upd.line = win; }
+        else if (cells.every(Boolean)) { upd.status = "ended"; upd.reason = "draw"; upd.winner = null; }
+        tx.update(ref, upd);
+      });
+    } catch (e) { showBanner(gameErr(e)); }
+  }
+  async function gameUpdate(fn, okMsg) {
+    if (!game) return;
+    const { pairId, id } = game;
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "chats", pairId, "games", id);
+        const s = await tx.get(ref);
+        if (!s.exists()) throw new Error("Oyun bulunamadı.");
+        fn(s.data(), (upd) => tx.update(ref, upd));
+      });
+      if (okMsg) showBanner(okMsg);
+    } catch (e) { showBanner(gameErr(e)); }
+  }
+  function offerDraw() {
+    gameUpdate((g, upd) => {
+      if (g.status !== "active") throw new Error("Oyun aktif değil.");
+      if (g.drawOffer === me.uid) return;
+      upd({ drawOffer: me.uid, updatedAt: serverTimestamp() });
+    }, "Beraberlik teklifi gönderildi.");
+  }
+  function answerDraw(ok) {
+    gameUpdate((g, upd) => {
+      if (g.status !== "active" || !g.drawOffer || g.drawOffer === me.uid) return;
+      upd(ok
+        ? { status: "ended", reason: "draw", winner: null, drawOffer: null, updatedAt: serverTimestamp() }
+        : { drawOffer: null, updatedAt: serverTimestamp() });
+    }, ok ? "Beraberlik kabul edildi." : "Beraberlik reddedildi.");
+  }
+  function resignGame() {
+    gameUpdate((g, upd) => {
+      if (g.status !== "active") return;
+      upd({ status: "ended", reason: "resign", winner: oppUid(g), drawOffer: null, updatedAt: serverTimestamp() });
+    }, "Oyunu bıraktın.");
+  }
+  function cancelGame() {
+    gameUpdate((g, upd) => {
+      if (g.status !== "waiting" || g.createdBy !== me.uid) return;
+      upd({ status: "ended", reason: "cancel", updatedAt: serverTimestamp() });
+    }, "Davet iptal edildi.");
+  }
+  function renderGame(g) {
+    if (!game) return;
+    const root = $("gm"); if (!root) return;
+    game.cur = g;
+    const side = myGameSide(g), opp = oppInfo(g);
+    if (g.kind === "chess") {
+      try { game.chess = new Chess(g.fen); } catch (e) { game.chess = window.Chess ? new Chess() : null; }
+    }
+    root.replaceChildren();
+    const top = el("div", "gm-top");
+    top.append(avatarEl(opp.name, opp.photo, opp.status));
+    const ti = el("div"); ti.append(el("b", null, GAME_NAME[g.kind] || "Oyun"), el("span", null, opp.name));
+    top.append(ti);
+    const x = el("button", "gm-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Kapat"); x.onclick = closeGame;
+    top.append(x);
+    const stt = gameStatus(g, side, opp.name);
+    const st = el("div", "gm-status"); st.append(el("b", null, stt.title)); if (stt.sub) st.append(el("span", null, stt.sub));
+    const body = el("div", "gm-body");
+    body.append(g.kind === "chess" ? chessBoard(g, side) : xoxBoard(g, side));
+    root.append(top, st, body);
+    if (g.status === "active" && g.drawOffer && g.drawOffer !== me.uid) {
+      const strip = el("div", "gm-offer");
+      strip.append(el("span", null, opp.name + " beraberlik teklif etti."));
+      const ok = el("button", "wl-btn2 primary", "Kabul"), no = el("button", "wl-btn2", "Reddet");
+      ok.type = no.type = "button"; ok.onclick = () => answerDraw(true); no.onclick = () => answerDraw(false);
+      strip.append(ok, no); root.append(strip);
+    }
+    const bar = el("div", "gm-bar");
+    if (g.status === "waiting") {
+      if (g.createdBy === me.uid) {
+        const c = el("button", "wl-btn2", "Daveti iptal et"); c.type = "button"; c.onclick = cancelGame; bar.append(c);
+      }
+    } else if (g.status === "active") {
+      const d = el("button", "wl-btn2", g.drawOffer === me.uid ? "Teklif gönderildi" : "Beraberlik");
+      d.type = "button"; d.disabled = g.drawOffer === me.uid; d.onclick = offerDraw;
+      const r = el("button", "wl-btn2 vc-end", "Terk et");
+      r.type = "button"; r.onclick = () => openMenu("Oyunu bırak?", [{ label: "Evet, terk et", fn: resignGame }]);
+      bar.append(d, r);
+    } else {
+      const c = el("button", "wl-btn2", "Kapat"); c.type = "button"; c.onclick = closeGame; bar.append(c);
+    }
+    if (bar.children.length) root.append(bar);
+  }
 
   // ---- Sesli/görüntülü arama: medya PeerJS ile doğrudan cihazlar arası, sinyal sohbet mesajlarıyla (Firebase kuralı gerekmez) ----
   const CALL_RE = /^\[\[call:(video|audio|yes|no|end)(?::([\w-]+))?\]\]$/;
