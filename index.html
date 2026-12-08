@@ -238,8 +238,8 @@
   .cw-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .cw-pics .avatar { --sz: 104px; }
   .cw-rbtns { display: flex; gap: 5px; }
-  .cw-round { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #6d93b8; background: radial-gradient(circle at 40% 35%, #ffffff, #cde1f3); color: #34597e; font-size: 9px; line-height: 1; padding: 0; cursor: pointer; display: grid; place-items: center; flex: none; }
-  .cw-round:active { filter: brightness(.92); }
+  .cw-round { width: 17px; height: 17px; border: 0; border-radius: 0; background: none; color: #34597e; font-size: 10px; line-height: 1; padding: 0; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .cw-round:active { opacity: .55; }
   .cw-body.collapsed .cw-pics { display: none; }
   .cw-body:not(.collapsed) #picOpen { display: none; }
 
@@ -466,7 +466,7 @@
 @keyframes bball{0%{transform:scale(.1)}30%{transform:scale(1)}40%{transform:scale(1.08)}50%{transform:scale(1)}100%{transform:translate(110px,10px) scale(3.4);opacity:0}}
 .b-ring{opacity:0;animation:bring 3s forwards}
 @keyframes bring{0%,70%{opacity:0;transform:scale(.2)}75%{opacity:1}100%{opacity:0;transform:scale(2.6)}}
-#callBtn,#voiceBtn{width:30px;border-radius:9px}
+#callBtn,#voiceBtn{width:30px;border-radius:0}
 #callBox{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;width:min(320px,calc(100vw - 16px));background:linear-gradient(180deg,#f4faff,#dbeefb);border:1px solid #6c8fb4;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.45);padding:10px 12px;display:grid;gap:8px;animation:tin .3s ease-out}
 #callBox .cb-t{display:flex;align-items:center;gap:12px;font-size:14px;color:#111}#callBox .avatar{--sz:52px;flex:none}
 #callBox .cb-b{display:flex;gap:8px}#callBox .cb-b button{flex:1}
@@ -548,10 +548,11 @@
 .tb-menu { position: absolute; right: 4px; top: 100%; z-index: 30; display: grid; min-width: 180px; background: #fff; border: 1px solid #8fb0cf; border-radius: 3px; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
 .tb-menu button { background: none; border: 0; text-align: left; font: inherit; font-size: 14px; padding: 10px 12px; color: #1d3a5c; cursor: pointer; }
 .tb-menu button + button { border-top: 1px solid #e1ebf3; }
-.cw-head { padding: 10px 12px 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--wl-accent) 42%, #fff) 0%, #fff 100%); border-bottom: 2px solid var(--wl-accent); }
-.cw-hname { font-size: 25px; font-weight: 400; }
-.cw-hname small { font-size: 14px; }
-#callBtn { width: 17px; border-radius: 50%; }
+.cw-head { position: relative; padding: 10px 12px 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--wl-accent) 42%, #fff) 0%, #fff 100%); border-bottom: 0; }
+.cw-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent 0%, var(--wl-accent) 20%, var(--wl-accent) 80%, transparent 100%); }
+.cw-hname { font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 400; }
+.cw-hname small { font-size: 13px; color: #555; }
+#callBtn { width: 17px; border-radius: 0; }
 #nudgeBtn2 svg { width: 30px; }
 #updBar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;width:min(340px,calc(100vw - 16px));padding:8px 10px;font-size:14px;color:#111;background:linear-gradient(180deg,#f4faff,#dbeefb);border:1px solid #6c8fb4;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
 #updBar span{flex:1}
@@ -610,7 +611,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
 .avatar.st-away { --f1: #fffcd5; --f2: #ffd92b; --f3: #d49c00; --edge: #b88400; --glow: rgba(255,215,40,.55); }
 .cw-head { align-items: center; padding: 9px 10px 8px; }
 .cw-htxt { text-align: center; }
-.cw-hname { justify-content: center; font-size: 22px; line-height: 1.25; }
+.cw-hname { justify-content: center; font-size: 15px; line-height: 1.25; }
 .cw-notice { display: flex; align-items: center; gap: 7px; width: calc(100% - 16px); margin: 6px auto 0; padding: 7px 11px; font-size: 12.5px; color: #3b3a22;
   background: linear-gradient(180deg, #fffef4 0%, #fbfbd8 100%); border: 1px solid #e4dfa4; border-radius: 11px;
   box-shadow: 0 1px 3px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.9); }
@@ -717,7 +718,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       <button class="cw-tb hidden" id="nudgeBtn" type="button">Titreşim</button>
       <button class="cw-tb" id="tbPhotos" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="13" rx="1" fill="#e8f3fb" stroke="#2f6fb0"/><circle cx="7" cy="8" r="1.700" fill="#f2a31f"/><path d="M3 15l4-4 3 3 3-4 4 5z" fill="#4aa04a"/></svg>Fotoğraflar</button>
       <button class="cw-tb" id="tbFiles" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="6" r="2.700" fill="#4f9fda"/><path d="M1.500 15c0-3.200 2-4.700 5.500-4.700s5.500 1.500 5.500 4.700z" fill="#4f9fda"/><circle cx="13.500" cy="7" r="2.300" fill="#8cc4ea"/><path d="M12 15c0-2.600 1.500-4 4-4s3 1.400 3 4z" fill="#8cc4ea"/></svg>Dosyalar</button>
-      <button class="cw-tb" id="tbVideo" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="8" r="5.800" fill="#d7e6f3" stroke="#3b6ea3"/><circle cx="10" cy="8" r="2.500" fill="#2b4f7a"/><path d="M5 17h10" stroke="#3b6ea3" stroke-width="2.200"/></svg>Görüntülü</button>
       <button class="cw-tb" id="tbGames" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="11" height="15" rx="1.500" fill="#fff" stroke="#555"/><path d="M9.500 5.500c-2 2-3 3-3 4.200a1.600 1.600 0 003 .6c0 1-.4 1.700-1 2.100h2c-.6-.4-1-1.100-1-2.100a1.600 1.600 0 003-.6c0-1.200-1-2.200-3-4.200z" fill="#222"/></svg>Oyunlar</button>
     </div>
     <span class="tb-chev" aria-hidden="true">&#9656;</span>
@@ -753,7 +753,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         <div class="cw-head">
           <button class="cw-round" id="picOpen" type="button" aria-label="Resimleri göster">&#9656;</button>
           <div class="cw-htxt">
-            <div class="cw-hname"><span id="chName"></span></div>
+            <div class="cw-hname"><span id="chName"></span><small id="chStatus"></small></div>
           </div>
         </div>
         <div class="cw-notice hidden" id="cwNotice"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2f78c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="cwNoticeText"></span></div>
@@ -1771,6 +1771,8 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     chatWith.name = x.name;
     $("cwTitle").textContent = (x.name) + " - Konuşma";
     $("chName").textContent = x.name;
+    const stTxt = { busy: "Meşgul", away: "Uzakta", offline: "Çevrimdışı" }[x.st] || "";
+    $("chStatus").textContent = stTxt ? "(" + stTxt + ")" : "";
     setAvatar($("sideFriend"), x.name, x.p.photo, x.st);
     $("nudgeBtn").classList.toggle("dim", x.p.status === "busy");
     $("nudgeBtn2").classList.toggle("dim", x.p.status === "busy");
@@ -1960,7 +1962,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("chatBack").onclick = () => closeChat();
   $("tbPhotos").onclick = () => $("imgBtn").click();
   $("tbFiles").onclick = () => $("audioBtn").click();
-  $("tbVideo").onclick = () => $("callBtn").click();
   $("tbGames").onclick = () => {
     if (!chatWith) return;
     openMenu("Oyunlar", [
@@ -2224,7 +2225,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   function sendGameEvent(ev, arg) {
     if (!game) return Promise.reject(new Error("Oyun açık değil."));
     const text = "[[gm:" + game.id + ":" + ev + (arg ? ":" + arg : "") + "]]";
-    return addDoc(collection(db, "chats", game.pairId, "messages"), { from: me.uid, type: "text", text: text, createdAt: serverTimestamp() });
+    return addDoc(collection(db, "chats", game.pairId, "messages"), { from: me.uid, type: "text", gid: game.id, text: text, createdAt: serverTimestamp() });
   }
   // Mesaj günlüğünü baştan oynatarak iki istemcinin de aynı durumu görmesini sağlar.
   function gameFromEvents(evs) {
@@ -2299,7 +2300,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     try {
       // Davet, sohbet mesajı olarak gider: mevcut mesaj izinleri yeterli olur.
       await addDoc(collection(db, "chats", pairId, "messages"), {
-        from: me.uid, type: "text", text: "[[game:" + kind + ":" + gid + "]]", createdAt: serverTimestamp()
+        from: me.uid, type: "text", gid: gid, text: "[[game:" + kind + ":" + gid + "]]", createdAt: serverTimestamp()
       });
       openGame(pairId, gid, kind);
     } catch (e) { showBanner("Oyun başlatılamadı. " + gameErr(e)); }
@@ -2309,7 +2310,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       const joined = messages.some((m) => { const ge = gameEventMsg(m); return ge && ge.id === id && ge.ev === "join" && m.from === me.uid; });
       if (!joined) {
         await addDoc(collection(db, "chats", pairId, "messages"), {
-          from: me.uid, type: "text", text: "[[gm:" + id + ":join]]", createdAt: serverTimestamp()
+          from: me.uid, type: "text", gid: id, text: "[[gm:" + id + ":join]]", createdAt: serverTimestamp()
         });
       }
       openGame(pairId, id, kind);
@@ -2321,12 +2322,13 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     if (kind === "chess") { try { await loadChess(); } catch (e) { showBanner(e.message); return; } if (seq !== gameSeq) return; }
     const shell = el("div"); shell.id = "gm"; document.body.append(shell);
     game = { pairId, id, kind, unsub: null, cur: null, sel: null, chess: null, evs: [] };
-    const gq = query(collection(db, "chats", pairId, "messages"), orderBy("createdAt"), limitToLast(400));
+    const thisGame = game;
+    const gq = query(collection(db, "chats", pairId, "messages"), where("gid", "==", id));
     game.unsub = onSnapshot(gq, (snap) => {
-      if (!game) return;
+      if (game !== thisGame) return;
       const evs = snap.docs.map((d) => gameEventFromMsg({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))
         .filter((e) => e && e.gid === id);
-      game.evs = evs;
+      thisGame.evs = evs;
       const g = gameFromEvents(evs);
       if (!g) { renderGameLoading(); return; }
       renderGame(g);
@@ -2339,16 +2341,27 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     game = null;
     const d = $("gm"); if (d) d.remove();
   }
+  // Türkçe bulunma hâli eki: Bob'da, Ayşe'de, Mehmet'te...
+  function trLoc(name) {
+    const s = String(name || "").trim();
+    const low = s.toLocaleLowerCase("tr");
+    const vowels = "aeıioöuü";
+    let lastV = "e";
+    for (let i = low.length - 1; i >= 0; i--) { if (vowels.includes(low[i])) { lastV = low[i]; break; } }
+    const back = "aıou".includes(lastV);
+    const hard = "pçtkfhsş".includes(low.slice(-1));
+    return "'" + (hard ? "t" : "d") + (back ? "a" : "e");
+  }
   function gameStatus(g, side, name) {
     if (g.status === "waiting") return { title: "Davet gönderildi", sub: "Arkadaşının katılması bekleniyor..." };
     if (g.status === "ended") return gameEnded(g, name);
     if (g.kind === "chess" && game.chess) {
       const c = game.chess;
-      let t = side === c.turn() ? "Sıra sende" : "Sıra " + name + "'de";
+      let t = side === c.turn() ? "Sıra sende" : "Sıra " + name + trLoc(name);
       if (c.in_check()) t += " • Şah!";
       return { title: t, sub: side === c.turn() ? "Bir taşa, sonra gitmek istediğin kareye dokun." : "Arkadaşının hamlesi bekleniyor." };
     }
-    return { title: g.turn === side ? "Sıra sende" : "Sıra " + name + "'de", sub: "" };
+    return { title: g.turn === side ? "Sıra sende" : "Sıra " + name + trLoc(name), sub: "" };
   }
   function gameEnded(g, name) {
     if (g.reason === "draw" || g.reason === "stalemate") return { title: "Berabere", sub: "Oyun berabere bitti." };
@@ -2438,12 +2451,13 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       const mv = c.move({ from, to, promotion: promotion || "q" });
       if (!mv) throw new Error("Geçersiz hamle.");
       game.sel = null;
-      renderGame(g);
+      // Hamleyi hemen göster; sunucu onayı gelince günlükten yeniden kurulur.
+      renderGame(Object.assign({}, g, { fen: c.fen(), lastMove: { from: mv.from, to: mv.to }, drawOffer: null }));
       await sendGameEvent("move", mv.from + mv.to + (mv.promotion || "q"));
     } catch (e) {
       game.sel = null;
       showBanner(gameErr(e));
-      if (game && game.cur) renderGame(game.cur);
+      if (game) renderGame(g);
     }
   }
   async function xoxMove(i) {
