@@ -620,7 +620,8 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
 .cw-notice svg { flex: none; }
 
 /* ---------- v16: referans görüntüye birebir: web kamerası ikonu, başlık adı, gradyan çizgi ---------- */
-#callBtn svg { width: 20px; height: 24px; }
+#callBtn svg, #voiceBtn svg { width: 16px; height: 19px; }
+#callBtn, #voiceBtn { width: 22px; }
 .cw-head, html.themed .cw-head { align-items: center; padding: 12px 10px 8px; border-bottom: 0; }
 .cw-head .cw-htxt { text-align: left; }
 .cw-hname { justify-content: flex-start; align-items: baseline; gap: 11px; font-family: "Segoe UI", Tahoma, Verdana, sans-serif; font-size: 22px; font-weight: 400; line-height: 1.2; color: #373536; text-shadow: none; }
@@ -635,6 +636,37 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     color-mix(in srgb, var(--ln) 4%, transparent) 4px 5px);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 25%, #000 70%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 25%, #000 70%, transparent 100%); }
+
+/* ---------- v17: yeni oyunlar ---------- */
+.gm-c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;width:min(94vw,calc(100vh - 260px),400px);background:#2f78c0;border:3px solid #0a2a44;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.gm-c4c{aspect-ratio:1;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.gm-c4c.play{cursor:pointer}
+.gm-c4c .disc{width:88%;aspect-ratio:1;border-radius:50%;background:#e6eef7;box-shadow:inset 0 3px 6px rgba(0,0,0,.45)}
+.gm-c4c .disc.x{background:radial-gradient(circle at 35% 30%,#ff8a73,#d9432f 60%,#a82a1a);box-shadow:inset 0 -3px 5px rgba(0,0,0,.3)}
+.gm-c4c .disc.o{background:radial-gradient(circle at 35% 30%,#fff2a0,#f2c230 60%,#c99410);box-shadow:inset 0 -3px 5px rgba(0,0,0,.3)}
+.gm-c4c .disc.last{outline:3px solid rgba(255,255,255,.85)}
+.gm-c4c .disc.win{outline:4px solid #4a9a3a;animation:gmpulse 1s ease-in-out infinite}
+@keyframes gmpulse{50%{transform:scale(.88)}}
+.gm-rps{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(92vw,380px)}
+.gm-rpsrow{display:flex;gap:10px;width:100%}
+.gm-rpsbtn{flex:1;display:grid;justify-items:center;gap:4px;padding:14px 4px;border:1px solid #7fa3c2;border-radius:10px;background:linear-gradient(180deg,#f4faff,#d3e6f6);color:#16283a;font-size:14px;font-weight:600;cursor:pointer}
+.gm-rpsbtn .ic{font-size:38px;line-height:1}
+.gm-rpsbtn:active{filter:brightness(.94)}
+.gm-rpswait{padding:14px 18px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:16px}
+.gm-rpshist{display:grid;gap:6px;width:100%}
+.gm-rpsr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.12);font-size:14px}
+.gm-rpsr .ic{font-size:22px}
+.gm-rpsr.w{background:rgba(120,200,90,.35)}.gm-rpsr.l{background:rgba(220,90,70,.35)}
+.gm-dots{display:grid;grid-template-columns:repeat(4,16px minmax(0,1fr)) 16px;grid-template-rows:repeat(4,16px minmax(0,1fr)) 16px;width:min(88vw,calc(100vh - 260px),340px);aspect-ratio:1;background:#e6eef7;padding:10px;border:3px solid #0a2a44;border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.55);box-sizing:content-box;user-select:none;-webkit-user-select:none}
+.gm-dots .dt{width:12px;height:12px;border-radius:50%;background:#16283a;place-self:center}
+.gm-dots .eh,.gm-dots .ev{position:relative;display:grid;place-items:center}
+.gm-dots .eh i,.gm-dots .ev i{display:block;border-radius:3px;background:rgba(22,40,58,.12)}
+.gm-dots .eh i{width:100%;height:6px}.gm-dots .ev i{width:6px;height:100%}
+.gm-dots .play{cursor:pointer}.gm-dots .play i{background:rgba(47,120,192,.35)}
+.gm-dots .x i{background:#c8402b}.gm-dots .o i{background:#2f78c0}
+.gm-dots .last i{box-shadow:0 0 0 2px #ffce3a}
+.gm-dots .bx{display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;border-radius:4px;margin:2px}
+.gm-dots .bx.x{background:rgba(200,64,43,.75)}.gm-dots .bx.o{background:rgba(47,120,192,.75)}
 </style>
 </head>
 <body>
@@ -739,7 +771,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       <button class="cw-tb" id="tbFiles" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="6" r="2.700" fill="#4f9fda"/><path d="M1.500 15c0-3.200 2-4.700 5.500-4.700s5.500 1.500 5.500 4.700z" fill="#4f9fda"/><circle cx="13.500" cy="7" r="2.300" fill="#8cc4ea"/><path d="M12 15c0-2.600 1.500-4 4-4s3 1.400 3 4z" fill="#8cc4ea"/></svg>Dosyalar</button>
       <button class="cw-tb" id="tbGames" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="11" height="15" rx="1.500" fill="#fff" stroke="#555"/><path d="M9.500 5.500c-2 2-3 3-3 4.200a1.600 1.600 0 003 .6c0 1-.4 1.700-1 2.100h2c-.6-.4-1-1.100-1-2.100a1.600 1.600 0 003-.6c0-1.200-1-2.200-3-4.200z" fill="#222"/></svg>Oyunlar</button>
     </div>
-    <span class="tb-chev" aria-hidden="true">&#9656;</span>
     <div class="tb-r">
       <button class="cw-tb" id="tbMenu" type="button" aria-label="Diğer işlemler"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="12" height="16" fill="#fff" stroke="#5a7ea3"/><path d="M6 6h6M6 9h6M6 12h4" stroke="#5a7ea3"/></svg><small>&#9662;</small></button>
     </div>
@@ -759,7 +790,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       </div>
       <div class="cw-pic">
         <div class="cw-rbtns">
-          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 24 28" aria-hidden="true"><defs><radialGradient id="wcRing" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#f4f9fd"/><stop offset=".55" stop-color="#b9d3e8"/><stop offset="1" stop-color="#7ea5c6"/></radialGradient><radialGradient id="wcLens" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#4d86b8"/><stop offset=".6" stop-color="#245983"/><stop offset="1" stop-color="#12344f"/></radialGradient><linearGradient id="wcBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#97a2ac"/></linearGradient></defs><ellipse cx="12" cy="25.2" rx="8" ry="2.1" fill="url(#wcBase)" stroke="#7b8791" stroke-width=".7"/><path d="M8.5 20.5h7l.9 4.2c-1.4.6-3 .9-4.4.9s-3-.3-4.400-.9z" fill="url(#wcBase)" stroke="#7b8791" stroke-width=".6"/><circle cx="12" cy="11.2" r="10" fill="url(#wcRing)" stroke="#5a82a6" stroke-width="1"/><circle cx="12" cy="11.2" r="7.4" fill="#d5e5f2" stroke="#7fa2c1" stroke-width=".8"/><circle cx="12" cy="11.2" r="5.6" fill="url(#wcLens)" stroke="#0f2f49" stroke-width=".8"/><ellipse cx="10.2" cy="8.7" rx="2.6" ry="1.7" fill="#fff" opacity=".45" transform="rotate(-30 10.2 8.7)"/><path d="M12 11.2v-2.3M12 11.2l1.7 1" stroke="#9cc4e6" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".8"/></svg></button><button class="cw-round" id="voiceBtn" type="button" aria-label="Sesli ara" title="Sesli ara"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58z" fill="#34597e"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
+          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 24 28" aria-hidden="true"><defs><radialGradient id="wcRing" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#f4f9fd"/><stop offset=".55" stop-color="#b9d3e8"/><stop offset="1" stop-color="#7ea5c6"/></radialGradient><radialGradient id="wcLens" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#4d86b8"/><stop offset=".6" stop-color="#245983"/><stop offset="1" stop-color="#12344f"/></radialGradient><linearGradient id="wcBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#97a2ac"/></linearGradient></defs><ellipse cx="12" cy="25.2" rx="8" ry="2.1" fill="url(#wcBase)" stroke="#7b8791" stroke-width=".7"/><path d="M8.5 20.5h7l.9 4.2c-1.4.6-3 .9-4.4.9s-3-.3-4.400-.9z" fill="url(#wcBase)" stroke="#7b8791" stroke-width=".6"/><circle cx="12" cy="11.2" r="10" fill="url(#wcRing)" stroke="#5a82a6" stroke-width="1"/><circle cx="12" cy="11.2" r="7.4" fill="#d5e5f2" stroke="#7fa2c1" stroke-width=".8"/><circle cx="12" cy="11.2" r="5.6" fill="url(#wcLens)" stroke="#0f2f49" stroke-width=".8"/><ellipse cx="10.2" cy="8.7" rx="2.6" ry="1.7" fill="#fff" opacity=".45" transform="rotate(-30 10.2 8.7)"/><path d="M12 11.2v-2.3M12 11.2l1.7 1" stroke="#9cc4e6" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".8"/></svg></button><button class="cw-round" id="voiceBtn" type="button" aria-label="Sesli ara" title="Sesli ara"><svg viewBox="0 0 24 28" aria-hidden="true"><defs><radialGradient id="phRing" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#f4f9fd"/><stop offset=".55" stop-color="#b9d3e8"/><stop offset="1" stop-color="#7ea5c6"/></radialGradient><radialGradient id="phLens" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#4d86b8"/><stop offset=".6" stop-color="#245983"/><stop offset="1" stop-color="#12344f"/></radialGradient><linearGradient id="phBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#97a2ac"/></linearGradient></defs><ellipse cx="12" cy="25.2" rx="8" ry="2.1" fill="url(#phBase)" stroke="#7b8791" stroke-width=".7"/><path d="M8.5 20.5h7l.9 4.2c-1.4.6-3 .9-4.4.9s-3-.3-4.4-.9z" fill="url(#phBase)" stroke="#7b8791" stroke-width=".6"/><circle cx="12" cy="11.2" r="10" fill="url(#phRing)" stroke="#5a82a6" stroke-width="1"/><circle cx="12" cy="11.2" r="7.4" fill="#d5e5f2" stroke="#7fa3c1" stroke-width=".8"/><circle cx="12" cy="11.2" r="5.6" fill="url(#phLens)" stroke="#0f2f49" stroke-width=".8"/><path transform="translate(8.5 7.7) scale(.43)" d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58z" fill="#f3f9ff"/><ellipse cx="10.2" cy="8.7" rx="2.6" ry="1.7" fill="#fff" opacity=".4" transform="rotate(-30 10.2 8.7)"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
         </div>
         <div class="avatar" id="sideMe"></div>
       </div>
@@ -1983,7 +2014,10 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     if (!chatWith) return;
     openMenu("Oyunlar", [
       { label: "Satranç (2 kişi)", fn: () => startGame("chess") },
-      { label: "XOX (2 kişi)", fn: () => startGame("xox") }
+      { label: "XOX (2 kişi)", fn: () => startGame("xox") },
+      { label: "Dört Bağlama (2 kişi)", fn: () => startGame("c4") },
+      { label: "Taş Kağıt Makas (2 kişi)", fn: () => startGame("rps") },
+      { label: "Kutuları Birleştir (2 kişi)", fn: () => startGame("dots") }
     ]);
   };
 
@@ -2169,8 +2203,8 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
 
 
   // ---- İki kişilik oyunlar: durum, sohbet mesajı günlüğünde tutulur (ek Firestore kuralı gerekmez) ----
-  const GAME_RE = /^\[\[game:(chess|xox):([\w-]+)\]\]$/;
-  const GAME_NAME = { chess: "Satranç", xox: "XOX" };
+  const GAME_RE = /^\[\[game:(chess|xox|c4|rps|dots):([\w-]+)\]\]$/;
+  const GAME_NAME = { chess: "Satranç", xox: "XOX", c4: "Dört Bağlama", rps: "Taş Kağıt Makas", dots: "Kutuları Birleştir" };
   const XOX_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   let game = null;   // açık oyun: { pairId, id, kind, unsub, cur, sel, chess, evs }
   let gameSeq = 0;   // açma/kapama yarışlarını önlemek için
@@ -2191,7 +2225,8 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     if (!ge) return null;
     let data = null;
     if (ge.ev === "move") {
-      if (/^\d$/.test(ge.arg)) data = { i: Number(ge.arg) };
+      if (/^\d{1,2}$/.test(ge.arg)) data = { i: Number(ge.arg) };
+      else if (/^[rps]$/.test(ge.arg)) data = { rp: ge.arg };
       else if (/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(ge.arg)) data = { from: ge.arg.slice(0, 2), to: ge.arg.slice(2, 4), promotion: ge.arg.slice(4) || "q" };
     }
     return { id: m.id, from: m.from, ev: ge.ev, gid: ge.id, data: data, createdAt: m.createdAt };
@@ -2244,6 +2279,23 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const text = "[[gm:" + game.id + ":" + ev + (arg ? ":" + arg : "") + "]]";
     return addDoc(collection(db, "chats", game.pairId, "messages"), { from: me.uid, type: "text", gid: game.id, text: text, createdAt: serverTimestamp() });
   }
+  function c4Win(cells, idx) {
+    const r0 = Math.floor(idx / 7), c0 = idx % 7, v = cells[idx];
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const line = [idx];
+      for (const sg of [1, -1]) {
+        let r = r0 + dr * sg, c = c0 + dc * sg;
+        while (r >= 0 && r < 6 && c >= 0 && c < 7 && cells[r * 7 + c] === v) { line.push(r * 7 + c); r += dr * sg; c += dc * sg; }
+      }
+      if (line.length >= 4) return line;
+    }
+    return null;
+  }
+  // Kutuları Birleştir: 4x4 kutu. Yatay kenarlar 0-19 (satır*4+sütun), dikey kenarlar 20-39 (20+satır*5+sütun).
+  function dotsBoxEdges(b) {
+    const r = Math.floor(b / 4), c = b % 4;
+    return [r * 4 + c, (r + 1) * 4 + c, 20 + r * 5 + c, 20 + r * 5 + c + 1];
+  }
   // Mesaj günlüğünü baştan oynatarak iki istemcinin de aynı durumu görmesini sağlar.
   function gameFromEvents(evs) {
     const sorted = evs.slice().sort((a, b) => (gameEvMs(a) - gameEvMs(b)) || String(a.id).localeCompare(String(b.id)));
@@ -2276,7 +2328,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         } catch (err) {}
       });
       g.fen = c.fen();
-    } else {
+    } else if (kind === "xox") {
       let expect = "x";
       sorted.forEach((e) => {
         if (e.ev !== "move" || g.status !== "active" || !e.data || !Number.isInteger(e.data.i)) return;
@@ -2288,6 +2340,64 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         const win = XOX_LINES.find((ln) => g.cells[ln[0]] && g.cells[ln[0]] === g.cells[ln[1]] && g.cells[ln[1]] === g.cells[ln[2]]);
         if (win) { g.status = "ended"; g.reason = "win"; g.winner = e.from; g.line = win; }
         else if (g.cells.every(Boolean)) { g.status = "ended"; g.reason = "draw"; }
+      });
+      g.turn = expect;
+    } else if (kind === "c4") {
+      g.cells = Array(42).fill(null);
+      let expect = "x";
+      sorted.forEach((e) => {
+        if (e.ev !== "move" || g.status !== "active" || !e.data || !Number.isInteger(e.data.i)) return;
+        const col = e.data.i;
+        const side = g.players.x === e.from ? "x" : g.players.o === e.from ? "o" : null;
+        if (!side || side !== expect || col < 0 || col > 6) return;
+        let r = 5; while (r >= 0 && g.cells[r * 7 + col]) r--;
+        if (r < 0) return;
+        const idx = r * 7 + col;
+        g.cells[idx] = side; g.last = idx;
+        expect = side === "x" ? "o" : "x";
+        const line = c4Win(g.cells, idx);
+        if (line) { g.status = "ended"; g.reason = "win"; g.winner = e.from; g.line = line; }
+        else if (g.cells.every(Boolean)) { g.status = "ended"; g.reason = "draw"; }
+      });
+      g.turn = expect;
+    } else if (kind === "rps") {
+      g.score = { x: 0, o: 0 }; g.picks = { x: null, o: null }; g.hist = [];
+      const beats = { r: "s", s: "p", p: "r" };
+      sorted.forEach((e) => {
+        if (e.ev !== "move" || g.status !== "active" || !e.data || !e.data.rp) return;
+        const side = g.players.x === e.from ? "x" : g.players.o === e.from ? "o" : null;
+        if (!side || g.picks[side]) return;
+        g.picks[side] = e.data.rp;
+        if (g.picks.x && g.picks.o) {
+          const a = g.picks.x, b = g.picks.o;
+          const res = a === b ? "d" : beats[a] === b ? "x" : "o";
+          g.hist.push({ x: a, o: b, res: res });
+          if (res !== "d") {
+            g.score[res]++;
+            if (g.score[res] >= 2) { g.status = "ended"; g.reason = "win"; g.winner = g.players[res]; }
+          }
+          g.picks = { x: null, o: null };
+        }
+      });
+    } else if (kind === "dots") {
+      g.edges = Array(40).fill(null); g.boxes = Array(16).fill(null); g.score = { x: 0, o: 0 }; g.lastEdge = null;
+      let expect = "x";
+      sorted.forEach((e) => {
+        if (e.ev !== "move" || g.status !== "active" || !e.data || !Number.isInteger(e.data.i)) return;
+        const i = e.data.i;
+        const side = g.players.x === e.from ? "x" : g.players.o === e.from ? "o" : null;
+        if (!side || side !== expect || i < 0 || i > 39 || g.edges[i]) return;
+        g.edges[i] = side; g.lastEdge = i;
+        let got = 0;
+        for (let b = 0; b < 16; b++) {
+          if (!g.boxes[b] && dotsBoxEdges(b).includes(i) && dotsBoxEdges(b).every((k) => g.edges[k])) { g.boxes[b] = side; g.score[side]++; got++; }
+        }
+        if (!got) expect = side === "x" ? "o" : "x";
+        if (g.boxes.every(Boolean)) {
+          g.status = "ended";
+          if (g.score.x === g.score.o) g.reason = "draw";
+          else { g.reason = "win"; g.winner = g.score.x > g.score.o ? g.players.x : g.players.o; }
+        }
       });
       g.turn = expect;
     }
@@ -2378,7 +2488,15 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       if (c.in_check()) t += " • Şah!";
       return { title: t, sub: side === c.turn() ? "Bir taşa, sonra gitmek istediğin kareye dokun." : "Arkadaşının hamlesi bekleniyor." };
     }
-    return { title: g.turn === side ? "Sıra sende" : "Sıra " + name + trLoc(name), sub: "" };
+    if (g.kind === "rps") {
+      const mine = g.picks && g.picks[side];
+      return { title: mine ? "Rakibin seçimi bekleniyor" : "Seçimini yap", sub: "Skor: Sen " + g.score[side] + " – " + g.score[side === "x" ? "o" : "x"] + " " + name + " • İlk 2 turu alan kazanır" };
+    }
+    const mt = g.turn === side;
+    let sub = "";
+    if (g.kind === "c4") sub = side === "x" ? "Sen kırmızısın 🔴" : "Sen sarısın 🟡";
+    if (g.kind === "dots") sub = "Kutular: Sen " + g.score[side] + " – " + g.score[side === "x" ? "o" : "x"] + " " + name + (mt ? " • Kutu kapatırsan yine sende" : "");
+    return { title: mt ? "Sıra sende" : "Sıra " + name + trLoc(name), sub: sub };
   }
   function gameEnded(g, name) {
     if (g.reason === "draw" || g.reason === "stalemate") return { title: "Berabere", sub: "Oyun berabere bitti." };
@@ -2430,6 +2548,87 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     });
     wrap.append(board);
     return wrap;
+  }
+  function c4Board(g, side) {
+    const wrap = el("div", "gm-c4wrap"), board = el("div", "gm-c4");
+    const myTurn = g.status === "active" && g.turn === side;
+    (g.cells || []).forEach((v, i) => {
+      const col = i % 7;
+      const cell = el("div", "gm-c4c");
+      const disc = el("span", "disc" + (v ? " " + v : ""));
+      if (g.line && g.line.includes(i)) disc.classList.add("win");
+      if (g.last === i) disc.classList.add("last");
+      cell.append(disc);
+      if (myTurn && !(g.cells[col])) { cell.classList.add("play"); cell.onclick = () => simpleMove(String(col)); }
+      board.append(cell);
+    });
+    wrap.append(board);
+    return wrap;
+  }
+  const RPS_ICON = { r: "🪨", p: "✋", s: "✌️" };
+  const RPS_NAME = { r: "Taş", p: "Kağıt", s: "Makas" };
+  function rpsBoard(g, side) {
+    const wrap = el("div", "gm-rps");
+    const other = side === "x" ? "o" : "x";
+    const mine = g.picks && g.picks[side];
+    if (g.status === "active" && !mine) {
+      const row = el("div", "gm-rpsrow");
+      ["r", "p", "s"].forEach((k) => {
+        const b = el("button", "gm-rpsbtn"); b.type = "button";
+        b.append(el("span", "ic", RPS_ICON[k]), el("span", null, RPS_NAME[k]));
+        b.onclick = () => simpleMove(k);
+        row.append(b);
+      });
+      wrap.append(row);
+    } else if (g.status === "active") {
+      wrap.append(el("div", "gm-rpswait", "Seçimin: " + RPS_ICON[mine] + " " + RPS_NAME[mine]));
+    }
+    const hist = el("div", "gm-rpshist");
+    (g.hist || []).forEach((h, n) => {
+      const r = el("div", "gm-rpsr " + (h.res === "d" ? "d" : h.res === side ? "w" : "l"));
+      r.append(el("span", null, (n + 1) + ". tur"), el("span", "ic", RPS_ICON[h[side]] + "  vs  " + RPS_ICON[h[other]]),
+        el("span", null, h.res === "d" ? "Berabere" : h.res === side ? "Kazandın" : "Kaybettin"));
+      hist.append(r);
+    });
+    wrap.append(hist);
+    return wrap;
+  }
+  function dotsBoard(g, side) {
+    const wrap = el("div", "gm-dotswrap"), board = el("div", "gm-dots");
+    const myTurn = g.status === "active" && g.turn === side;
+    for (let R = 0; R < 9; R++) for (let C = 0; C < 9; C++) {
+      let d;
+      if (R % 2 === 0 && C % 2 === 0) d = el("div", "dt");
+      else if (R % 2 === 0) {            // yatay kenar
+        const i = (R / 2) * 4 + (C - 1) / 2;
+        d = el("div", "eh" + (g.edges[i] ? " " + g.edges[i] : "")); d.append(el("i"));
+        if (g.lastEdge === i) d.classList.add("last");
+        if (myTurn && !g.edges[i]) { d.classList.add("play"); d.onclick = () => simpleMove(String(i)); }
+      } else if (C % 2 === 0) {          // dikey kenar
+        const i = 20 + ((R - 1) / 2) * 5 + C / 2;
+        d = el("div", "ev" + (g.edges[i] ? " " + g.edges[i] : "")); d.append(el("i"));
+        if (g.lastEdge === i) d.classList.add("last");
+        if (myTurn && !g.edges[i]) { d.classList.add("play"); d.onclick = () => simpleMove(String(i)); }
+      } else {                           // kutu
+        const b = ((R - 1) / 2) * 4 + (C - 1) / 2;
+        d = el("div", "bx" + (g.boxes[b] ? " " + g.boxes[b] : ""));
+        if (g.boxes[b]) d.textContent = g.boxes[b] === side ? "Sen" : "";
+      }
+      board.append(d);
+    }
+    wrap.append(board);
+    return wrap;
+  }
+  async function simpleMove(arg) {
+    if (!game || !game.cur) return;
+    const g = game.cur, side = myGameSide(g);
+    try {
+      if (g.status !== "active") throw new Error("Oyun aktif değil.");
+      if (!side) throw new Error("Bu oyunun oyuncusu değilsin.");
+      if (g.kind !== "rps" && g.turn !== side) throw new Error("Sıra sende değil.");
+      if (g.kind === "rps" && g.picks && g.picks[side]) throw new Error("Seçimini zaten yaptın.");
+      await sendGameEvent("move", arg);
+    } catch (e) { showBanner(gameErr(e)); }
   }
   function squareTap(sq) {
     if (!game || !game.cur || game.cur.status !== "active" || !game.chess) return;
@@ -2533,7 +2732,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const stt = gameStatus(g, side, opp.name);
     const st = el("div", "gm-status"); st.append(el("b", null, stt.title)); if (stt.sub) st.append(el("span", null, stt.sub));
     const body = el("div", "gm-body");
-    body.append(g.kind === "chess" ? chessBoard(g, side) : xoxBoard(g, side));
+    body.append(g.kind === "chess" ? chessBoard(g, side) : g.kind === "c4" ? c4Board(g, side) : g.kind === "rps" ? rpsBoard(g, side) : g.kind === "dots" ? dotsBoard(g, side) : xoxBoard(g, side));
     root.append(top, st, body);
     if (g.status === "active" && g.drawOffer && g.drawOffer !== me.uid) {
       const strip = el("div", "gm-offer");
