@@ -466,7 +466,7 @@
 @keyframes bball{0%{transform:scale(.1)}30%{transform:scale(1)}40%{transform:scale(1.08)}50%{transform:scale(1)}100%{transform:translate(110px,10px) scale(3.4);opacity:0}}
 .b-ring{opacity:0;animation:bring 3s forwards}
 @keyframes bring{0%,70%{opacity:0;transform:scale(.2)}75%{opacity:1}100%{opacity:0;transform:scale(2.6)}}
-#callBtn{width:30px;border-radius:9px}
+#callBtn,#voiceBtn{width:30px;border-radius:9px}
 #callBox{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;width:min(320px,calc(100vw - 16px));background:linear-gradient(180deg,#f4faff,#dbeefb);border:1px solid #6c8fb4;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.45);padding:10px 12px;display:grid;gap:8px;animation:tin .3s ease-out}
 #callBox .cb-t{display:flex;align-items:center;gap:12px;font-size:14px;color:#111}#callBox .avatar{--sz:52px;flex:none}
 #callBox .cb-b{display:flex;gap:8px}#callBox .cb-b button{flex:1}
@@ -476,6 +476,13 @@
 .vc-top{position:relative;z-index:1;display:grid;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px;color:#fff;text-shadow:0 1px 3px #000;font-size:17px}.vc-top span{font-size:13px}
 .vc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
 .vc-end{color:#fff;border-color:#7a1409;background:linear-gradient(180deg,#ee8f80,#d4523f 48%,#b92612 52%,#da6250)}
+#vcall.audio{background:linear-gradient(160deg,#20476b 0%,#0c1a27 70%)}
+#vcall.audio #vRemote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
+#vcall .vc-av{display:none}
+#vcall.audio .vc-av{display:grid;place-items:center;align-content:center;gap:12px;position:absolute;inset:0;padding:24px 24px calc(110px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center}
+#vcall.audio .vc-av .avatar{--sz:128px}
+#vcall.audio .vc-av b{font-size:22px;font-weight:400;text-shadow:0 1px 3px #000}
+#vcall.audio .vc-av span{font-size:14px;color:#d8e6f2}
 .wmp{display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;width:min(100%,260px);min-width:210px}
 .wmp audio{display:none}
 .wmp-btn{width:34px;height:34px;border-radius:50%;border:1px solid #1f5b9e;display:grid;place-items:center;padding:0;cursor:pointer;background:linear-gradient(180deg,#7bb8ee 0%,#2d7bd0 50%,#1f68b8 52%,#3f8fdc 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
@@ -658,7 +665,6 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     </div>
     <span class="tb-chev" aria-hidden="true">&#9656;</span>
     <div class="tb-r">
-      <button class="cw-tb" id="tbBrush" type="button" aria-label="Tema"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17c2.500 0 4.200-1 4.200-3.200l-1-1 7.300-9.300 3 3-9.300 7.300-1-1C3.200 13.800 4 15.500 3 17z" fill="#c8402b" stroke="#8a2a1a" stroke-width=".7"/><path d="M13 4l3 3" stroke="#3a9a3a" stroke-width="2"/></svg></button>
       <button class="cw-tb" id="tbMenu" type="button" aria-label="Diğer işlemler"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="12" height="16" fill="#fff" stroke="#5a7ea3"/><path d="M6 6h6M6 9h6M6 12h4" stroke="#5a7ea3"/></svg><small>&#9662;</small></button>
     </div>
     <div class="tb-menu hidden" id="tbMenuList">
@@ -679,7 +685,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       <div class="cw-pic">
         <div class="cw-rbtns">
           <button class="cw-round" id="picCollapseBottom" type="button" aria-label="Resimleri gizle">&#9662;</button>
-          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="6.500" r="4.800" fill="#dbe9f5" stroke="#34597e"/><circle cx="8" cy="6.500" r="2" fill="#34597e"/><path d="M4 14h8" stroke="#34597e" stroke-width="1.800"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
+          <button class="cw-round" id="callBtn" type="button" aria-label="Görüntülü ara" title="Görüntülü ara"><svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="6.500" r="4.800" fill="#dbe9f5" stroke="#34597e"/><circle cx="8" cy="6.500" r="2" fill="#34597e"/><path d="M4 14h8" stroke="#34597e" stroke-width="1.800"/></svg></button><button class="cw-round" id="voiceBtn" type="button" aria-label="Sesli ara" title="Sesli ara"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.2 2.3z" fill="#dbe9f5" stroke="#34597e" stroke-width="1.3" stroke-linejoin="round"/></svg></button><button class="hidden" id="chatPhotoBtn" type="button" aria-hidden="true"></button>
         </div>
         <div class="avatar" id="sideMe"></div>
       </div>
@@ -1792,7 +1798,12 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       if (ck) {
         const sys = el("div", "cw-sys");
         const nm = chatWith.name;
-        sys.append(el("span", null, ck === "video" ? (mine ? "Görüntülü arama isteği gönderdin." : nm + " seni görüntülü aradı.") : ck === "end" ? "Arama sona erdi." : ck === "yes" ? (mine ? "Aramayı kabul ettin." : nm + " aramayı kabul etti.") : (mine ? "Aramayı reddettin." : nm + " aramayı reddetti.")));
+        let ctext;
+        if (ck === "video" || ck === "audio") ctext = mine ? (ck === "audio" ? "Sesli arama isteği gönderdin." : "Görüntülü arama isteği gönderdin.") : nm + " seni " + CALL_WORD[ck] + " aradı.";
+        else if (ck === "end") ctext = "Arama sona erdi.";
+        else if (ck === "yes") ctext = mine ? "Aramayı kabul ettin." : nm + " aramayı kabul etti.";
+        else ctext = mine ? "Aramayı reddettin." : nm + " aramayı reddetti.";
+        sys.append(el("span", null, ctext));
         attachMsg(sys, m); box.append(sys);
         return;
       }
@@ -1884,9 +1895,9 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("tbPhotos").onclick = () => $("imgBtn").click();
   $("tbFiles").onclick = () => $("audioBtn").click();
   $("tbVideo").onclick = () => $("callBtn").click();
-  $("tbCall").onclick = () => showBanner("Sesli arama yakında eklenecek.");
+  $("tbCall").onclick = () => $("voiceBtn").click();
   $("tbGames").onclick = () => showBanner("Oyunlar yakında eklenecek.");
-  $("tbBrush").onclick = () => showBanner("Tema rengi seçeneği yakında eklenecek.");
+
   $("tbMenu").onclick = (e) => { e.stopPropagation(); $("tbMenuList").classList.toggle("hidden"); };
   document.addEventListener("click", () => $("tbMenuList").classList.add("hidden"));
   $("blockBtn").onclick = () => { if (chatFriend) { target = chatFriend; $("fdBlock").onclick(); } };
@@ -1983,7 +1994,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const open = chatWith && chatWith.pairId === pairId;
     if (open) showTyping("");
     { const wk = winkId(m); if (wk && open) playWink(wk); }
-    { const ck = callKind(m); if (ck === "video") showIncomingCall(pairId, friendId, callId(m)); else if (ck === "end") { stopRing(); closeVC(false); showBanner("Arama sona erdi."); } else if (ck) { stopRing(); if (ck === "no") closeVC(false); else vcStatus("Bağlanıyor..."); const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + (ck === "yes" ? " aramayı kabul etti." : " aramayı reddetti.")); } }
+    { const ck = callKind(m); if (ck === "video" || ck === "audio") showIncomingCall(pairId, friendId, callId(m), ck); else if (ck === "end") { stopRing(); closeVC(false); showBanner("Arama sona erdi."); } else if (ck) { stopRing(); if (ck === "no") closeVC(false); else vcStatus("Bağlanıyor..."); const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + (ck === "yes" ? " aramayı kabul etti." : " aramayı reddetti.")); } }
     if (m.type === "nudge") { if ($("meStatus").value !== "busy") { if (open) shakeScreen(); else playNudge(); } }
     else playMessage();
     if (!open) { unread[friendId] = (unread[friendId] || 0) + 1; render(); }
@@ -2066,8 +2077,9 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("nowForm").addEventListener("submit", async (ev) => { ev.preventDefault(); const v = $("nowInput").value.trim(); const y = await ytNow(v); saveNow((y || v).slice(0, 80)); });
 
 
-  // ---- Görüntülü arama: görüntü PeerJS ile doğrudan cihazlar arası, sinyal sohbet mesajlarıyla (Firebase kuralı gerekmez) ----
-  const CALL_RE = /^\[\[call:(video|yes|no|end)(?::([\w-]+))?\]\]$/;
+  // ---- Sesli/görüntülü arama: medya PeerJS ile doğrudan cihazlar arası, sinyal sohbet mesajlarıyla (Firebase kuralı gerekmez) ----
+  const CALL_RE = /^\[\[call:(video|audio|yes|no|end)(?::([\w-]+))?\]\]$/;
+  const CALL_WORD = { video: "görüntülü", audio: "sesli" };
   function callKind(m) { const x = m && m.type === "text" && CALL_RE.exec(m.text || ""); return x ? x[1] : null; }
   function callId(m) { const x = m && m.type === "text" && CALL_RE.exec(m.text || ""); return (x && x[2]) || ""; }
   let lastCall = 0, ringTimer = null, ringSrc = null, vc = null;
@@ -2078,13 +2090,21 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"; sc.onload = res; sc.onerror = () => rej(new Error("Arama bileşeni yüklenemedi.")); document.head.append(sc); });
   }
   const vcStatus = (t) => { const e = $("vcStat"); if (e) e.textContent = t; };
-  function openVC(name) {
+  function openVC(name, kind, info) {
+    const audioOnly = kind === "audio";
     const d = el("div"); d.id = "vcall";
-    d.innerHTML = '<video id="vRemote" autoplay playsinline></video><video id="vLocal" autoplay playsinline muted></video><div class="vc-top"><b></b><span id="vcStat"></span></div><div class="vc-bar"><button class="wl-btn2" id="vcMic" type="button">Mikrofon</button><button class="wl-btn2" id="vcCam" type="button">Kamera</button><button class="wl-btn2 vc-end" id="vcEnd" type="button">Bitir</button></div>';
+    if (audioOnly) d.classList.add("audio");
+    const top = audioOnly
+      ? '<div class="vc-av"><div id="vcAvatar"></div><b></b><span id="vcStat"></span></div>'
+      : '<video id="vRemote" autoplay playsinline></video><video id="vLocal" autoplay playsinline muted></video><div class="vc-top"><b></b><span id="vcStat"></span></div>';
+    const cam = audioOnly ? "" : '<button class="wl-btn2" id="vcCam" type="button">Kamera</button>';
+    d.innerHTML = (audioOnly ? '<audio id="vRemote" autoplay></audio>' : "") + top +
+      '<div class="vc-bar"><button class="wl-btn2" id="vcMic" type="button">Mikrofon</button>' + cam + '<button class="wl-btn2 vc-end" id="vcEnd" type="button">Bitir</button></div>';
     d.querySelector("b").textContent = name; document.body.append(d);
-    $("vLocal").srcObject = vc.stream;
+    if (audioOnly) setAvatar($("vcAvatar"), name, (info && info.photo) || "", (info && info.status) || "online");
+    else $("vLocal").srcObject = vc.stream;
     const tg = (kind, btn) => { $(btn).onclick = () => { const tr = kind === "a" ? vc.stream.getAudioTracks() : vc.stream.getVideoTracks(); tr.forEach((t) => { t.enabled = !t.enabled; }); $(btn).style.opacity = tr[0] && tr[0].enabled ? 1 : .5; }; };
-    tg("a", "vcMic"); tg("v", "vcCam"); $("vcEnd").onclick = () => closeVC(true);
+    tg("a", "vcMic"); if (!audioOnly) tg("v", "vcCam"); $("vcEnd").onclick = () => closeVC(true);
   }
   function closeVC(send) {
     const v = vc; vc = null; if (!v) return;
@@ -2097,57 +2117,70 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   }
   function bindCall(call) {
     vc.call = call;
-    call.on("stream", (rs) => { if (!vc) return; clearTimeout(vc.t); $("vRemote").srcObject = rs; vcStatus("Bağlandı"); });
+    call.on("stream", (rs) => {
+      if (!vc) return; clearTimeout(vc.t);
+      const r = $("vRemote");
+      if (r) { r.srcObject = rs; if (r.play) r.play().catch(() => {}); }
+      vcStatus(vc.kind === "audio" ? "Sesli arama bağlandı" : "Bağlandı");
+    });
     call.on("close", () => closeVC(true));
   }
-  async function prepCall(pairId, name) {
-    if (vc) return false;
+  async function prepCall(pairId, name, kind, info) {
+    if (vc) { showBanner("Zaten devam eden bir arama var."); return false; }
+    const audioOnly = kind === "audio";
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }); }
-    catch (e) { showBanner("Kamera veya mikrofon izni verilmedi."); return false; }
+    try { stream = await navigator.mediaDevices.getUserMedia(audioOnly ? { audio: true, video: false } : { video: { facingMode: "user" }, audio: true }); }
+    catch (e) { showBanner(audioOnly ? "Mikrofon izni verilmedi." : "Kamera veya mikrofon izni verilmedi."); return false; }
     try { await loadPeer(); } catch (e) { stream.getTracks().forEach((t) => t.stop()); showBanner(e.message); return false; }
-    vc = { stream, pairId, peer: null, call: null, t: null }; openVC(name);
+    vc = { stream, pairId, kind: audioOnly ? "audio" : "video", peer: null, call: null, t: null }; openVC(name, vc.kind, info);
     return true;
   }
-  async function startCall() {
+  async function startCall(kind) {
+    kind = kind === "audio" ? "audio" : "video";
     if (!chatWith) return;
     if (chatFriend && chatFriend.st === "offline") { showBanner(chatWith.name + " çevrimdışı, arama yapılamaz."); return; }
     if (Date.now() - lastCall < 5000) return;
     lastCall = Date.now(); forceScroll = true;
     const pairId = chatWith.pairId;
-    if (!(await prepCall(pairId, chatWith.name))) return;
-    vcStatus("Aranıyor...");
+    const info = { photo: (chatFriend && chatFriend.p && chatFriend.p.photo) || "", status: (chatFriend && chatFriend.st) || "online" };
+    if (!(await prepCall(pairId, chatWith.name, kind, info))) return;
+    vcStatus(kind === "audio" ? "Sesli arama... Aranıyor..." : "Aranıyor...");
     const peer = new Peer(); vc.peer = peer;
-    peer.on("open", async (id) => { try { await sendCallMsg(pairId, "video", id); } catch (e) { showBanner("Arama isteği gönderilemedi. " + errText(e)); closeVC(false); } });
-    peer.on("call", (c) => { c.answer(vc.stream); bindCall(c); });
+    peer.on("open", async (id) => {
+      if (!vc) return;
+      try { await sendCallMsg(pairId, kind, id); } catch (e) { showBanner("Arama isteği gönderilemedi. " + errText(e)); closeVC(false); }
+    });
+    peer.on("call", (c) => { if (!vc) { try { c.close(); } catch (e) {} return; } c.answer(vc.stream); bindCall(c); });
     peer.on("error", (e) => { showBanner("Arama hatası: " + e.type); closeVC(true); });
     vc.t = setTimeout(() => { showBanner("Cevap verilmedi."); closeVC(true); }, 45000);
   }
-  async function acceptCall(pairId, callerId, name) {
+  async function acceptCall(pairId, callerId, name, kind, info) {
     stopRing();
     if (!callerId) { showBanner("Bu arama kabul edilemedi, arayan uygulamayı güncellemeli."); return; }
-    if (!(await prepCall(pairId, name))) { sendCallMsg(pairId, "no").catch(() => {}); return; }
-    vcStatus("Bağlanıyor...");
+    if (!(await prepCall(pairId, name, kind, info))) { if (!vc) sendCallMsg(pairId, "no").catch(() => {}); return; }
+    vcStatus(kind === "audio" ? "Sesli arama bağlanıyor..." : "Bağlanıyor...");
     const peer = new Peer(); vc.peer = peer;
-    peer.on("open", async () => { try { await sendCallMsg(pairId, "yes"); } catch (e) {} if (vc) bindCall(peer.call(callerId, vc.stream)); });
+    peer.on("open", async () => { if (!vc) return; try { await sendCallMsg(pairId, "yes"); } catch (e) {} if (vc) bindCall(peer.call(callerId, vc.stream)); });
     peer.on("error", (e) => { showBanner("Arama hatası: " + e.type); closeVC(true); });
     vc.t = setTimeout(() => { showBanner("Bağlantı kurulamadı."); closeVC(true); }, 30000);
   }
-  function showIncomingCall(pairId, friendId, callerId) {
+  function showIncomingCall(pairId, friendId, callerId, kind) {
     stopRing();
     const p = profiles[friendId] || {}; const nm = p.displayName || "Bir arkadaşın";
+    const word = CALL_WORD[kind] || "görüntülü";
     const box = el("div"); box.id = "callBox";
-    const t = el("div", "cb-t"); const tx = el("div"); tx.append(el("b", null, nm), document.createElement("br"), "seni görüntülü arıyor...");
+    const t = el("div", "cb-t"); const tx = el("div"); tx.append(el("b", null, nm), document.createElement("br"), "seni " + word + " arıyor...");
     t.append(avatarEl(nm, p.photo, p.status || "online"), tx);
     const bt = el("div", "cb-b"); const ok = el("button", "wl-btn2 primary", "Kabul et"), no = el("button", "wl-btn2", "Reddet");
     ok.type = no.type = "button";
-    ok.onclick = () => acceptCall(pairId, callerId, nm);
+    ok.onclick = () => acceptCall(pairId, callerId, nm, kind, { photo: p.photo || "", status: p.status || "online" });
     no.onclick = async () => { stopRing(); try { await sendCallMsg(pairId, "no"); } catch (e) {} };
     bt.append(ok, no); box.append(t, bt); document.body.append(box);
     ringSrc = playSprite("call", true); if (!ringSrc) oldRing();
     let n = 0; ringTimer = setInterval(() => { if (++n > 8) stopRing(); else if (!ringSrc) oldRing(); }, 3000);
   }
-  $("callBtn").onclick = startCall;
+  $("callBtn").onclick = () => startCall("video");
+  $("voiceBtn").onclick = () => startCall("audio");
 
   // öpücük sesi: dudak "pop" + "uaah" (sentezlenmiş)
   function muah(t) {
