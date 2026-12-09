@@ -422,7 +422,7 @@
 .a-client .wl-row .pi{width:12px;height:12px}.a-client .wl-rt{font-size:13px}
 .wn{padding:8px 12px;border-top:1px solid #eadfce;background:#fffaf4}.wn-h{display:flex;align-items:center;gap:6px;font-size:14px;color:#1e395b}
 .wn-b{width:16px;height:16px;border-radius:50%;border:1px solid #b8c4d0;display:grid;place-items:center;font-size:7px;color:#5a7ea3;background:#fff}
-.wn-t{font-size:12.5px;color:#222;margin-top:3px}
+.wn-t{font-size:12.5px;line-height:15px;height:30px;overflow:hidden;color:#222;margin-top:3px;transition:opacity .15s}.wn-b{cursor:pointer}
 .adv{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 10px;width:236px;height:60px;color:#fff;font-size:15px;background:linear-gradient(90deg,#4a86b8,#1d3f78 45%,#102a5c);border:1px solid #0b1d44}
 .adv .adlg{width:46px;height:46px}
 /* oturum açtı kutuları */
@@ -751,7 +751,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
         <button class="wl-ib" id="sortBtn" type="button" aria-label="Sırala"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="15" height="18" fill="#fff" stroke="#5a7ea3"/><path d="M7 8h9M7 12h9M7 16h6" stroke="#5a7ea3" stroke-width="1.500"/></svg><small>&#9662;</small></button>
       </div>
       <section class="wl-list" id="contacts"></section>
-      <div class="wn"><div class="wn-h"><b>Yenilikler</b><span class="wn-b">&#9664;</span><span class="wn-b">&#9654;</span></div><div class="wn-t"><span id="wnApp">Live Messenger</span> artık herkes için hazır, hemen kullanmaya başla!</div></div>
+      <div class="wn"><div class="wn-h"><b>Yenilikler</b><span class="wn-b" id="wnPrev">&#9664;</span><span class="wn-b" id="wnNext">&#9654;</span></div><div class="wn-t" id="wnTxt">Live Messenger artık herkes için hazır, hemen kullanmaya başla!</div></div>
       <div class="adv"><svg class="adlg" aria-hidden="true"><use href="#lg"/></svg><span id="advName">Live Messenger</span></div>
     </div>
   </div>
@@ -972,7 +972,21 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   const APP_NAME = "Live Messenger";
   document.title = APP_NAME;
   { const w = APP_NAME.split(" "); document.getElementById("appName").textContent = w.slice(0, -1).join(" ") || APP_NAME; document.getElementById("appNameB").textContent = w.length > 1 ? w[w.length - 1] : ""; }
-  document.getElementById("wlTitle").textContent = APP_NAME; ["wnApp","advName"].forEach((i) => document.getElementById(i).textContent = APP_NAME);
+  document.getElementById("wlTitle").textContent = APP_NAME; ["advName"].forEach((i) => document.getElementById(i).textContent = APP_NAME);
+  // ---- Yenilikler: 2 saniyede bir değişen kısa duyurular (en fazla 2 satır, panel boyu sabit) ----
+  { const WN = [
+      APP_NAME + " artık herkes için hazır, hemen kullanmaya başla!",
+      "Yeni oyunlar geldi: Dört Bağlama, Taş Kağıt Makas, Kutular!",
+      "Sohbet açıkken o kişinin mesajları artık ses çıkarmıyor.",
+      "Yeni web kamerası ve telefon simgeleriyle arama çok kolay!",
+      "Menüler artık tek seferde açılıyor, uzun basmak çok rahat!"
+    ];
+    const tx = document.getElementById("wnTxt"); let wi = 0, wt = null;
+    const wshow = (n) => { wi = (n + WN.length) % WN.length; tx.style.opacity = 0; setTimeout(() => { tx.textContent = WN[wi]; tx.style.opacity = 1; }, 150); };
+    const wgo = () => { clearInterval(wt); wt = setInterval(() => { if (!document.hidden) wshow(wi + 1); }, 2000); };
+    document.getElementById("wnPrev").onclick = () => { wshow(wi - 1); wgo(); };
+    document.getElementById("wnNext").onclick = () => { wshow(wi + 1); wgo(); };
+    tx.textContent = WN[0]; wgo(); }
 
   const firebaseConfig = {
     apiKey: "AIzaSyCh52v1OtxQMIqp8XOeYTV5KEqtZQQLcQU",
@@ -1745,9 +1759,11 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     const list = S.offline === false ? shown.filter((x) => x.st !== "offline") : shown;
     const subOf = (x) => (x.p.nowPlaying ? "\u266B " + x.p.nowPlaying : x.p.personalMessage);
     const gOf = (x) => (G.list.some((g) => g.id === G.map[x.id]) ? G.map[x.id] : null);
-    const mkRow = (x) => {
-      const row = el("div", compact ? "wl-row" + (x.st === "offline" ? " off" : "") : "fav-row"), sub = subOf(x);
-      if (compact) {
+    // Favoriler her zaman avatarlı; sağ üstteki kare düğme yalnızca diğer kişilerin (gruplar + diğer kişiler) görünümünü değiştirir.
+    const mkRow = (x, forceAvatar) => {
+      const cp = compact && !forceAvatar;
+      const row = el("div", cp ? "wl-row" + (x.st === "offline" ? " off" : "") : "fav-row"), sub = subOf(x);
+      if (cp) {
         const t = el("div", "wl-rt"); t.append(el("span", "wl-rn", x.name)); if (sub) t.append(el("span", "wl-rs", " - " + sub));
         row.append(el("span", "sq " + x.st), t);
       } else {
@@ -1759,7 +1775,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       return row;
     };
     const cnt = (arr) => arr.filter((x) => x.st !== "offline").length + "/" + arr.length;
-    const gF = group("favs", "Favoriler", cnt(friends.filter((x) => favs.includes(x.id))), list.filter((x) => favs.includes(x.id)).map(mkRow));
+    const gF = group("favs", "Favoriler", cnt(friends.filter((x) => favs.includes(x.id))), list.filter((x) => favs.includes(x.id)).map((x) => mkRow(x, true)));
     gF.firstChild.prepend(el("span", "star", "\u2605")); box.append(gF);
     if (collapsed.groups === undefined) collapsed.groups = !G.list.length;
     const gRows = G.list.map((g) => {
@@ -1767,11 +1783,11 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
       h.append(el("span", "tri", collapsed[k] ? "\u25B8" : "\u25BE"), el("b", null, g.name), el("span", "c", " (" + cnt(friends.filter((x) => gOf(x) === g.id)) + ")"));
       longPress(h, () => openGroupMenu(g), () => { collapsed[k] = !collapsed[k]; render(); });
       sec.append(h);
-      if (!collapsed[k]) list.filter((x) => gOf(x) === g.id).forEach((x) => sec.append(mkRow(x)));
+      if (!collapsed[k]) list.filter((x) => gOf(x) === g.id).forEach((x) => sec.append(mkRow(x, false)));
       return sec;
     });
     box.append(group("groups", "Gruplar", cnt(friends.filter(gOf)), gRows));
-    const orows = list.filter((x) => !gOf(x)).map(mkRow);
+    const orows = list.filter((x) => !gOf(x)).map((x) => mkRow(x, false));
     if (!friends.length) orows.push(el("div", "wl-empty", "Henüz arkadaşın yok. Yukarıdaki arkadaş ekle simgesiyle e-posta adresinden birini ekleyebilirsin."));
     else if (!list.length) orows.push(el("div", "wl-empty", "Sonuç bulunamadı."));
     box.append(group("friends", "Diğer Kişiler", cnt(friends.filter((x) => !gOf(x))), orows));
@@ -1810,7 +1826,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   $("searchInput").addEventListener("input", () => { searchQuery = $("searchInput").value.trim().toLocaleLowerCase("tr"); render(); });
   $("sortBtn").onclick = () => { sortMode = sortMode === "status" ? "name" : "status"; putSet({ sort: sortMode }); showBanner(sortMode === "name" ? "Ada göre sıralandı." : "Duruma göre sıralandı."); render(); };
   $("setBtn").onclick = openSettings;
-  $("viewBtn").onclick = () => { const v = getSet().view === "avatars" ? "compact" : "avatars"; putSet({ view: v }); showBanner(v === "avatars" ? "Avatarlar gösteriliyor." : "Avatarlar gizlendi."); render(); };
+  $("viewBtn").onclick = () => { const v = getSet().view === "avatars" ? "compact" : "avatars"; putSet({ view: v }); showBanner(v === "avatars" ? "Diğer kişiler avatarlı gösteriliyor. Favoriler hep avatarlı." : "Diğer kişiler avatarsız gösteriliyor. Favoriler hep avatarlı."); render(); };
 
   // ---- Sohbet ----
   function statusFull(st) {
