@@ -1,0 +1,110 @@
+# Live Messenger -> Android APK
+# Çalıştırmak için: depoda Actions > "APK oluştur" > Run workflow.
+# Bittiğinde APK, deponun sağındaki "Releases" bölümünde indirilebilir durumda olur.
+name: APK oluştur
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Capacitor projesini hazırla
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          SITE="https://${OWNER}.github.io/${REPO}/"
+          echo "Site adresi: $SITE"
+          mkdir app && cd app
+          npm init -y > /dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir www
+          echo '<!doctype html><meta charset="utf-8"><title>Live Messenger</title>' > www/index.html
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "com.byp4.livemessenger",
+            "appName": "Live Messenger",
+            "webDir": "www",
+            "server": {
+              "url": "$SITE",
+              "androidScheme": "https",
+              "allowNavigation": ["${OWNER}.github.io", "*.firebaseapp.com", "*.googleapis.com", "*.gstatic.com"]
+            }
+          }
+          EOF
+          npx cap add android
+
+      - name: İzinler ve ses ayarı
+        working-directory: app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />#' "$M"
+          grep -c "RECORD_AUDIO" "$M"
+          # Bildirim/mesaj seslerinin dokunma beklemeden çalması için
+          cat > android/app/src/main/java/com/byp4/livemessenger/MainActivity.java <<EOF
+          package com.byp4.livemessenger;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+            }
+          }
+          EOF
+
+      - name: Uygulama simgesi (depoda icon-512.png varsa)
+        working-directory: app
+        run: |
+          if [ -f ../icon-512.png ] && command -v convert > /dev/null; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              d="${pair%%:*}"; sz="${pair##*:}"
+              for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+                convert ../icon-512.png -resize ${sz}x${sz} "android/app/src/main/res/mipmap-$d/$n.png"
+              done
+            done
+            echo "Simge uygulandı."
+          else
+            echo "icon-512.png bulunamadı, varsayılan simge kullanılacak."
+          fi
+
+      - name: APK derle
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK dosyasını hazırla
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk Live-Messenger.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Live-Messenger-apk
+          path: Live-Messenger.apk
+
+      - name: Releases bölümünde yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" Live-Messenger.apk \
+            --title "Live Messenger APK #${{ github.run_number }}" \
+            --notes "Telefona indirip kurabileceğin APK. Site güncellendikçe uygulama da otomatik güncel olur."
