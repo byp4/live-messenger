@@ -1602,12 +1602,15 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     body.append(inp, ok, no); d.append(el("div", "titlebar", title), body); d.addEventListener("close", () => d.remove()); document.body.append(d); d.showModal(); inp.focus();
   }
   function longPress(node, onLong, onTap) {
-    let tm = null, fired = false;
-    node.addEventListener("touchstart", () => { fired = false; tm = setTimeout(() => { fired = true; onLong(); }, 550); }, { passive: true });
-    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => clearTimeout(tm), { passive: true }));
-    node.addEventListener("contextmenu", (e) => { e.preventDefault(); onLong(); });
+    // Telefonda uzun basış hem zamanlayıcıyı hem de tarayıcının "contextmenu" olayını tetikler; menü iki kez açılmasın diye tek kapıdan geçer.
+    let tm = null, fired = false, touching = false, last = 0;
+    const fire = () => { if (Date.now() - last < 900) return; last = Date.now(); onLong(); };
+    node.addEventListener("touchstart", () => { fired = false; touching = true; clearTimeout(tm); tm = setTimeout(() => { fired = true; fire(); }, 550); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => { clearTimeout(tm); if (e !== "touchmove") touching = false; }, { passive: true }));
+    node.addEventListener("contextmenu", (e) => { e.preventDefault(); if (touching) fired = true; fire(); });
     node.onclick = () => { if (fired) { fired = false; return; } onTap(); };
   }
+
   function toggleFav(x) { const f = getFavs(); const i = f.indexOf(x.id); if (i < 0) f.push(x.id); else f.splice(i, 1); localStorage.setItem("favs", JSON.stringify(f)); showBanner(i < 0 ? x.name + " favorilere eklendi." : x.name + " favorilerden çıkarıldı."); render(); }
   function pickGroup(x) {
     const items = getGroups().list.map((g) => ({ label: g.name, fn: () => { const q = getGroups(); q.map[x.id] = g.id; saveGroups(q); } }));
@@ -1857,9 +1860,11 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   function hideMsg(pid, id) { const h = lsGet("lm_hide"); (h[pid] = h[pid] || []).push(id); lsPut("lm_hide", h); }
   function attachMsg(node, m) {
     if (node._mm) return; node._mm = true; const id = m.id; let tm = null;
-    node.addEventListener("touchstart", () => { tm = setTimeout(() => { tm = null; node._lp = true; openMsgMenu(id); }, 600); }, { passive: true });
-    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => clearTimeout(tm), { passive: true }));
-    node.addEventListener("contextmenu", (e) => { e.preventDefault(); openMsgMenu(id); });
+    let lastM = 0, touchingM = false;
+    const openOnce = () => { if (Date.now() - lastM < 900) return; lastM = Date.now(); openMsgMenu(id); };
+    node.addEventListener("touchstart", () => { touchingM = true; clearTimeout(tm); tm = setTimeout(() => { tm = null; node._lp = true; openOnce(); }, 600); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach((e) => node.addEventListener(e, () => { clearTimeout(tm); if (e !== "touchmove") touchingM = false; }, { passive: true }));
+    node.addEventListener("contextmenu", (e) => { e.preventDefault(); if (touchingM) node._lp = true; openOnce(); });
     node.addEventListener("click", (e) => { if (node._lp) { node._lp = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
   function openMsgMenu(id) {
