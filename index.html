@@ -973,7 +973,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
   document.title = APP_NAME;
   { const w = APP_NAME.split(" "); document.getElementById("appName").textContent = w.slice(0, -1).join(" ") || APP_NAME; document.getElementById("appNameB").textContent = w.length > 1 ? w[w.length - 1] : ""; }
   document.getElementById("wlTitle").textContent = APP_NAME; ["advName"].forEach((i) => document.getElementById(i).textContent = APP_NAME);
-  // ---- Yenilikler: 2 saniyede bir değişen kısa duyurular (en fazla 2 satır, panel boyu sabit) ----
+  // ---- Yenilikler: 6 saniyede bir değişen kısa duyurular (en fazla 2 satır, panel boyu sabit) ----
   { const WN = [
       APP_NAME + " artık herkes için hazır, hemen kullanmaya başla!",
       "Yeni oyunlar geldi: Dört Bağlama, Taş Kağıt Makas, Kutular!",
@@ -983,7 +983,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     ];
     const tx = document.getElementById("wnTxt"); let wi = 0, wt = null;
     const wshow = (n) => { wi = (n + WN.length) % WN.length; tx.style.opacity = 0; setTimeout(() => { tx.textContent = WN[wi]; tx.style.opacity = 1; }, 150); };
-    const wgo = () => { clearInterval(wt); wt = setInterval(() => { if (!document.hidden) wshow(wi + 1); }, 2000); };
+    const wgo = () => { clearInterval(wt); wt = setInterval(() => { if (!document.hidden) wshow(wi + 1); }, 6000); };
     document.getElementById("wnPrev").onclick = () => { wshow(wi - 1); wgo(); };
     document.getElementById("wnNext").onclick = () => { wshow(wi + 1); wgo(); };
     tx.textContent = WN[0]; wgo(); }
