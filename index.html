@@ -2121,7 +2121,7 @@ html.themed .titlebar { background: linear-gradient(180deg, var(--ac-m) 0%, var(
     { const ck = callKind(m); if (ck === "video" || ck === "audio") showIncomingCall(pairId, friendId, callId(m), ck); else if (ck === "end") { stopRing(); closeVC(false); showBanner("Arama sona erdi."); } else if (ck) { stopRing(); if (ck === "no") closeVC(false); else vcStatus("Bağlanıyor..."); const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + (ck === "yes" ? " aramayı kabul etti." : " aramayı reddetti.")); } }
     { const gi = gameInvite(m); if (gi && !open) { const pn = (profiles[friendId] || {}).displayName || "Arkadaşın"; showBanner(pn + " seni " + (GAME_NAME[gi.kind] || "oyun") + " oynamaya davet etti."); } }
     if (m.type === "nudge") { if ($("meStatus").value !== "busy") { if (open) shakeScreen(); else playNudge(); } }
-    else playMessage();
+    else if (!(open && !document.hidden)) playMessage();   // o kişiyle sohbet ekranı açıkken ses yok; arkadaki sohbetlerden gelen mesajlar çalar
     if (!open) { unread[friendId] = (unread[friendId] || 0) + 1; render(); }
   }
 
