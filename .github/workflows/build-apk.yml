@@ -87,14 +87,36 @@ jobs:
             echo "icon-512.png bulunamadı, varsayılan simge kullanılacak."
           fi
 
-      - name: APK derle
+      - name: APK derle ve imzala
         working-directory: app/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: APK dosyasını hazırla
-        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk Live-Messenger.apk
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "Anahtar bulundu: release APK imzalanacak."
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ./gradlew assembleRelease --no-daemon
+            BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            UNSIGNED="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+            "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign \
+              --ks "$RUNNER_TEMP/release.jks" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "pass:$KEYSTORE_PASSWORD" \
+              --key-pass "pass:${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+              --out "$GITHUB_WORKSPACE/Live-Messenger.apk" \
+              "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/Live-Messenger.apk" | head -3
+            rm -f "$RUNNER_TEMP/release.jks"
+          else
+            echo "Anahtar secret'ları yok: test (debug) imzalı APK üretilecek."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Live-Messenger.apk"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
